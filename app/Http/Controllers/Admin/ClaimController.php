@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Klaim;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -11,7 +12,10 @@ class ClaimController extends Controller
 {
     public function index(Request $request): View
     {
-        $allClaims = collect($this->getClaimsWithSessionState());
+        $allClaims = Klaim::with(['user', 'laporan.barang'])
+            ->latest('claim_date')
+            ->get()
+            ->map(fn (Klaim $klaim) => $this->mapKlaim($klaim));
 
         $search = trim((string) $request->query('q', ''));
         $type = trim((string) $request->query('type', ''));
@@ -44,20 +48,16 @@ class ClaimController extends Controller
 
     public function show(int $id): View
     {
-        $claim = collect($this->getClaimsWithSessionState())->firstWhere('id', $id);
-
-        abort_if(! $claim, 404);
+        $klaim = Klaim::with(['user', 'laporan.barang'])->findOrFail($id);
 
         return view('admin.claims.show', [
-            'claim' => $claim,
+            'claim' => $this->mapKlaim($klaim),
         ]);
     }
 
     public function verify(Request $request, int $id): RedirectResponse
     {
-        $claim = collect($this->getClaimsWithSessionState())->firstWhere('id', $id);
-
-        abort_if(! $claim, 404);
+        $klaim = Klaim::findOrFail($id);
 
         $validated = $request->validate([
             'decision' => ['required', 'in:approve,reject'],
@@ -69,105 +69,49 @@ class ClaimController extends Controller
         $newStatus = $validated['decision'] === 'approve' ? 'Disetujui' : 'Ditolak';
         $notes = trim((string) ($validated['verification_notes'] ?? ''));
 
-        $overrides = session('admin_claim_overrides', []);
-        $overrides[$id] = [
-            'status' => $newStatus,
-            'status_bg' => $newStatus === 'Disetujui'
-                ? 'bg-[#edf8c6] text-[#4d6f1f]'
-                : 'bg-red-100 text-red-700',
+        $klaim->update([
+            'claim_status' => $newStatus,
+            'verified_by' => auth()->id(),
+            'verification_date' => now(),
             'verification_notes' => $notes !== ''
                 ? $notes
                 : ($newStatus === 'Disetujui' ? 'Bukti kepemilikan sesuai dan disetujui admin.' : 'Ditolak oleh admin.'),
-        ];
-        session(['admin_claim_overrides' => $overrides]);
+        ]);
 
         return redirect()
-            ->route('admin.claims.show', $id)
-            ->with('status_message', "Klaim {$claim['claim_code']} berhasil diperbarui menjadi {$newStatus}.");
+            ->route('admin.claims.show', $klaim->id)
+            ->with('status_message', "Klaim {$klaim->claim_code} berhasil diperbarui menjadi {$newStatus}.");
     }
 
     /**
-     * @return array<int, array<string, mixed>>
+     * @return array<string, mixed>
      */
-    private function getClaimsWithSessionState(): array
+    private function mapKlaim(Klaim $klaim): array
     {
-        $overrides = session('admin_claim_overrides', []);
+        $barang = $klaim->laporan->barang;
+        $user = $klaim->user;
 
-        return array_map(function (array $claim) use ($overrides): array {
-            if (isset($overrides[$claim['id']])) {
-                return array_merge($claim, $overrides[$claim['id']]);
-            }
-
-            return $claim;
-        }, $this->dummyClaims());
-    }
-
-    /**
-     * @return array<int, array<string, mixed>>
-     */
-    private function dummyClaims(): array
-    {
         return [
-            [
-                'id' => 1,
-                'claim_code' => '#KLM-2406',
-                'item_name' => 'Jam Tangan Analog',
-                'item_type' => 'hilang',
-                'item_type_label' => 'Barang hilang',
-                'category' => 'Aksesori',
-                'location' => 'Perpustakaan Lt. 2',
-                'date' => '12 Jun 2024',
-                'item_description' => 'Jam tangan analog strap rantai warna silver, terakhir terlihat di meja baca Perpustakaan lantai 2 dekat area stopkontak.',
-                'item_image' => 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=400&q=80',
-                'claimant_name' => 'Alya Ramadhani',
-                'claimant_contact' => 'alya@mahasiswa.upnvj.ac.id',
-                'claimant_relation' => 'Pemilik langsung',
-                'evidence_summary' => '2 lampiran (Foto nota pembelian & foto jam dipakai)',
-                'claim_description' => 'Saya membeli jam ini bulan Januari lalu dan terdapat goresan kecil di bagian clasp pengaitnya. Saya melampirkan foto saat jam masih saya gunakan.',
-                'status' => 'Menunggu verifikasi',
-                'status_bg' => 'bg-[#edf8c6] text-[#4d6f1f]',
-                'verification_notes' => null,
-            ],
-            [
-                'id' => 2,
-                'claim_code' => '#KLM-2405',
-                'item_name' => 'iPhone 12 Hitam',
-                'item_type' => 'ditemukan',
-                'item_type_label' => 'Barang ditemukan',
-                'category' => 'Elektronik',
-                'location' => 'Gedung FIK Lt. 3',
-                'date' => '11 Jun 2024',
-                'item_description' => 'iPhone 12 warna hitam dengan casing bening ditemukan di laci meja Ruang 302 Gedung FIK setelah kelas siang selesai.',
-                'item_image' => 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=400&q=80',
-                'claimant_name' => 'Rizky Pratama',
-                'claimant_contact' => 'rizky@mahasiswa.upnvj.ac.id',
-                'claimant_relation' => 'Pemilik langsung',
-                'evidence_summary' => '1 lampiran (Screenshot IMEI & dus HP)',
-                'claim_description' => 'HP tersebut milik saya yang tertinggal setelah praktikum. Wallpaper layar kunci bergambar kucing putih.',
-                'status' => 'Menunggu verifikasi',
-                'status_bg' => 'bg-[#edf8c6] text-[#4d6f1f]',
-                'verification_notes' => null,
-            ],
-            [
-                'id' => 3,
-                'claim_code' => '#KLM-2404',
-                'item_name' => 'Dompet Kulit Hitam',
-                'item_type' => 'hilang',
-                'item_type_label' => 'Barang hilang',
-                'category' => 'Aksesori',
-                'location' => 'Kantin Bhineka',
-                'date' => '10 Jun 2024',
-                'item_description' => 'Dompet kulit lipat warna hitam berisi KTM UPNVJ dan beberapa kartu ATM.',
-                'item_image' => 'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=400&q=80',
-                'claimant_name' => 'Nadia Putri',
-                'claimant_contact' => 'nadia@mahasiswa.upnvj.ac.id',
-                'claimant_relation' => 'Pemilik langsung',
-                'evidence_summary' => '1 lampiran (Foto KTM)',
-                'claim_description' => 'Di dalam dompet terdapat KTM atas nama Nadia Putri dan kartu e-money biru.',
-                'status' => 'Disetujui',
-                'status_bg' => 'bg-[#edf8c6] text-[#4d6f1f]',
-                'verification_notes' => 'Bukti kepemilikan sesuai dengan deskripsi.',
-            ],
+            'id' => $klaim->id,
+            'claim_code' => $klaim->claim_code,
+            'item_name' => $barang->item_name,
+            'item_type' => $barang->item_type,
+            'item_type_label' => $barang->item_type === 'hilang' ? 'Barang hilang' : 'Barang ditemukan',
+            'category' => $barang->category,
+            'location' => $barang->detail_location ?? $barang->location,
+            'date' => $klaim->claim_date->format('d M Y'),
+            'item_description' => $barang->description,
+            'item_image' => $barang->photo ?? 'https://via.placeholder.com/400?text=No+Image',
+            'claimant_name' => $user->name,
+            'claimant_contact' => $klaim->contact_information ?? $user->email,
+            'claimant_relation' => $klaim->claimant_relation,
+            'evidence_summary' => $klaim->ownership_proof ?? '—',
+            'claim_description' => $klaim->additional_notes ?? '—',
+            'status' => $klaim->claim_status,
+            'status_bg' => $klaim->claim_status === 'Ditolak'
+                ? 'bg-red-100 text-red-700'
+                : 'bg-[#edf8c6] text-[#4d6f1f]',
+            'verification_notes' => $klaim->verification_notes,
         ];
     }
 }

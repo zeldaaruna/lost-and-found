@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
+use App\Models\Barang;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -20,42 +21,46 @@ class ItemController extends Controller
 
     public function show(string $type, int $id): View
     {
-        $item = collect($this->dummyItems())
-            ->first(fn (array $row) => $row['type'] === $type && $row['id'] === $id);
-
-        abort_if(! $item, 404);
+        $barang = Barang::where('item_type', $type)->findOrFail($id);
 
         return view('student.items.show', [
-            'item' => $item,
+            'item' => $this->mapBarang($barang),
             'type' => $type,
         ]);
     }
 
     private function renderGallery(Request $request, string $type): View
     {
-        $allByType = collect($this->dummyItems())->where('type', $type);
-
         $search = trim((string) $request->query('q', ''));
         $category = trim((string) $request->query('category', ''));
         $location = trim((string) $request->query('location', ''));
         $time = trim((string) $request->query('time', ''));
 
-        $items = $allByType
-            ->when($search !== '', fn ($col) => $col->filter(
-                fn (array $item) => str_contains(mb_strtolower($item['name']), mb_strtolower($search))
-                    || str_contains(mb_strtolower($item['category']), mb_strtolower($search))
-                    || str_contains(mb_strtolower($item['location']), mb_strtolower($search))
-            ))
-            ->when($category !== '', fn ($col) => $col->where('category', $category))
-            ->when($location !== '', fn ($col) => $col->where('location', $location))
-            ->when($time !== '', fn ($col) => $col->where('time_bucket', $time))
-            ->values();
+        $baseQuery = Barang::where('item_type', $type);
+
+        $categories = (clone $baseQuery)->distinct()->pluck('category')->values();
+        $locations = (clone $baseQuery)->distinct()->pluck('location')->values();
+
+        $items = $baseQuery
+            ->when($search !== '', fn ($q) => $q->where(function ($sub) use ($search): void {
+                $sub->where('item_name', 'like', "%{$search}%")
+                    ->orWhere('category', 'like', "%{$search}%")
+                    ->orWhere('location', 'like', "%{$search}%");
+            }))
+            ->when($category !== '', fn ($q) => $q->where('category', $category))
+            ->when($location !== '', fn ($q) => $q->where('location', $location))
+            ->when($time === 'hari_ini', fn ($q) => $q->whereDate('item_date', today()))
+            ->when($time === 'minggu_ini', fn ($q) => $q->where('item_date', '>=', now()->subDays(7)))
+            ->when($time === 'bulan_ini', fn ($q) => $q->where('item_date', '>=', now()->subDays(30)))
+            ->latest('item_date')
+            ->get()
+            ->map(fn (Barang $barang) => $this->mapBarang($barang));
 
         return view('student.items.gallery', [
             'type' => $type,
             'items' => $items,
-            'categories' => $allByType->pluck('category')->unique()->values(),
-            'locations' => $allByType->pluck('location')->unique()->values(),
+            'categories' => $categories,
+            'locations' => $locations,
             'filters' => [
                 'q' => $search,
                 'category' => $category,
@@ -66,59 +71,26 @@ class ItemController extends Controller
     }
 
     /**
-     * @return array<int, array<string, mixed>>
+     * @return array<string, mixed>
      */
-    private function dummyItems(): array
+    private function mapBarang(Barang $barang): array
     {
+        $isLost = $barang->item_type === 'hilang';
+
         return [
-            [
-                'id' => 1,
-                'type' => 'hilang',
-                'status' => 'Hilang',
-                'status_bg' => 'bg-red-100 text-red-700',
-                'category' => 'Aksesori',
-                'color' => 'Silver',
-                'name' => 'Jam Tangan Analog',
-                'location' => 'Perpustakaan',
-                'detail_location' => 'Perpustakaan Lt. 2',
-                'date' => '12 Jun 2024',
-                'datetime' => '12 Jun • 14:00',
-                'time_bucket' => 'minggu_ini',
-                'image' => 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80',
-                'description' => 'Jam tangan analog strap rantai warna silver, terakhir terlihat di meja baca Perpustakaan lantai 2 dekat area stopkontak. Terdapat goresan halus di bagian clasp.',
-            ],
-            [
-                'id' => 2,
-                'type' => 'hilang',
-                'status' => 'Hilang',
-                'status_bg' => 'bg-red-100 text-red-700',
-                'category' => 'Aksesori',
-                'color' => 'Hitam',
-                'name' => 'Dompet Kulit Hitam',
-                'location' => 'Kantin Bhineka',
-                'detail_location' => 'Kantin Bhineka Meja Tengah',
-                'date' => '10 Jun 2024',
-                'datetime' => '10 Jun • 12:30',
-                'time_bucket' => 'bulan_ini',
-                'image' => 'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=800&q=80',
-                'description' => 'Dompet kulit lipat warna hitam berisi KTM UPNVJ atas nama mahasiswa FIK dan beberapa kartu ATM. Terakhir diletakkan di meja makan Kantin Bhineka.',
-            ],
-            [
-                'id' => 3,
-                'type' => 'ditemukan',
-                'status' => 'Ditemukan',
-                'status_bg' => 'bg-lime-100 text-[#4d6f1f]',
-                'category' => 'Elektronik',
-                'color' => 'Hitam',
-                'name' => 'iPhone 12 Hitam',
-                'location' => 'Gedung FIK',
-                'detail_location' => 'Gedung FIK Lt. 3 Ruang 302',
-                'date' => '11 Jun 2024',
-                'datetime' => '11 Jun • 15:20',
-                'time_bucket' => 'minggu_ini',
-                'image' => 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=800&q=80',
-                'description' => 'iPhone 12 warna hitam dengan casing bening ditemukan di laci meja Ruang 302 Gedung FIK setelah kelas siang selesai. Layar dalam kondisi terkunci.',
-            ],
+            'id' => $barang->id,
+            'type' => $barang->item_type,
+            'status' => $isLost ? 'Hilang' : 'Ditemukan',
+            'status_bg' => $isLost ? 'bg-red-100 text-red-700' : 'bg-lime-100 text-[#4d6f1f]',
+            'category' => $barang->category,
+            'color' => $barang->color ?? '-',
+            'name' => $barang->item_name,
+            'location' => $barang->location,
+            'detail_location' => $barang->detail_location ?? $barang->location,
+            'date' => $barang->item_date->format('d M Y'),
+            'datetime' => $barang->item_date->format('d M • H:i'),
+            'image' => $barang->photo ?? 'https://via.placeholder.com/600x400?text=No+Image',
+            'description' => $barang->description,
         ];
     }
 }

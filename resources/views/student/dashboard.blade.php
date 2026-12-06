@@ -20,6 +20,8 @@
 
     $recentItems = [
         [
+            'id' => 1,
+            'type' => 'hilang',
             'status' => 'Hilang',
             'status_bg' => 'bg-red-100 text-red-700',
             'category' => 'Aksesori',
@@ -29,6 +31,8 @@
             'image' => 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80',
         ],
         [
+            'id' => 3,
+            'type' => 'ditemukan',
             'status' => 'Ditemukan',
             'status_bg' => 'bg-lime-100 text-[#4d6f1f]',
             'category' => 'Elektronik',
@@ -38,6 +42,8 @@
             'image' => 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=600&q=80',
         ],
         [
+            'id' => 2,
+            'type' => 'hilang',
             'status' => 'Hilang',
             'status_bg' => 'bg-red-100 text-red-700',
             'category' => 'Aksesori',
@@ -275,16 +281,19 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     @foreach ($recentItems as $item)
-                        <article class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-2xs hover:shadow-md transition">
-                            <div class="relative h-44 bg-slate-100">
-                                <img src="{{ $item['image'] }}" alt="{{ $item['name'] }}" class="w-full h-full object-cover">
+                        <a
+                            href="{{ route('student.items.show', ['type' => $item['type'], 'id' => $item['id']]) }}"
+                            class="group bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-2xs hover:shadow-md hover:border-[#63882b]/40 transition block"
+                        >
+                            <div class="relative h-44 bg-slate-100 overflow-hidden">
+                                <img src="{{ $item['image'] }}" alt="{{ $item['name'] }}" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200">
                                 <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[11px] font-semibold {{ $item['status_bg'] }}">
                                     {{ $item['status'] }}
                                 </span>
                             </div>
                             <div class="p-4 space-y-2">
                                 <p class="text-xs font-semibold text-[#5c8127]">{{ $item['category'] }}</p>
-                                <h3 class="text-base font-bold text-slate-900">{{ $item['name'] }}</h3>
+                                <h3 class="text-base font-bold text-slate-900 group-hover:text-[#5c8127] transition">{{ $item['name'] }}</h3>
                                 <div class="pt-1 space-y-1 text-xs text-slate-500">
                                     <p class="flex items-center gap-1.5">
                                         <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -301,7 +310,7 @@
                                     </p>
                                 </div>
                             </div>
-                        </article>
+                        </a>
                     @endforeach
                 </div>
             </section>

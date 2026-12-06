@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Klaim;
+use App\Models\Laporan;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -10,13 +12,32 @@ class DashboardController extends Controller
 {
     public function index(Request $request): View
     {
-        $allReports = collect($this->dummyReports());
+        $allReports = Laporan::with('barang')
+            ->latest('report_date')
+            ->get()
+            ->map(function (Laporan $laporan): array {
+                $barang = $laporan->barang;
+
+                return [
+                    'id' => $barang->id,
+                    'report_code' => $laporan->report_code,
+                    'name' => $barang->item_name,
+                    'category' => $barang->category,
+                    'type' => $laporan->report_type,
+                    'type_label' => $laporan->report_type === 'hilang' ? 'Hilang' : 'Ditemukan',
+                    'location' => $barang->detail_location ?? $barang->location,
+                    'date' => $laporan->report_date->format('d M Y'),
+                    'status' => $laporan->report_status,
+                    'status_bg' => 'bg-[#edf8c6] text-[#4d6f1f]',
+                    'image' => $barang->photo ?? 'https://via.placeholder.com/200?text=No+Image',
+                ];
+            });
 
         $stats = [
             'total' => $allReports->count(),
             'lost' => $allReports->where('type', 'hilang')->where('status', '!=', 'Selesai')->count(),
             'found' => $allReports->where('type', 'ditemukan')->count(),
-            'pending_verification' => 2,
+            'pending_verification' => Klaim::where('claim_status', 'Menunggu verifikasi')->count(),
         ];
 
         $search = trim((string) $request->query('q', ''));
@@ -44,53 +65,5 @@ class DashboardController extends Controller
                 'status' => $status,
             ],
         ]);
-    }
-
-    /**
-     * @return array<int, array<string, mixed>>
-     */
-    private function dummyReports(): array
-    {
-        return [
-            [
-                'id' => 1,
-                'report_code' => '#BRG-2406',
-                'name' => 'Jam Tangan Analog',
-                'category' => 'Aksesori',
-                'type' => 'hilang',
-                'type_label' => 'Hilang',
-                'location' => 'Perpustakaan Lt. 2',
-                'date' => '12 Jun 2024',
-                'status' => 'Mencari',
-                'status_bg' => 'bg-[#edf8c6] text-[#4d6f1f]',
-                'image' => 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=200&q=80',
-            ],
-            [
-                'id' => 3,
-                'report_code' => '#BRG-2405',
-                'name' => 'iPhone 12 Hitam',
-                'category' => 'Elektronik',
-                'type' => 'ditemukan',
-                'type_label' => 'Ditemukan',
-                'location' => 'Gedung FIK Lt. 3',
-                'date' => '11 Jun 2024',
-                'status' => 'Diamankan',
-                'status_bg' => 'bg-[#edf8c6] text-[#4d6f1f]',
-                'image' => 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=200&q=80',
-            ],
-            [
-                'id' => 2,
-                'report_code' => '#BRG-2404',
-                'name' => 'Dompet Kulit Hitam',
-                'category' => 'Aksesori',
-                'type' => 'hilang',
-                'type_label' => 'Hilang',
-                'location' => 'Kantin Bhineka',
-                'date' => '10 Jun 2024',
-                'status' => 'Selesai',
-                'status_bg' => 'bg-[#edf8c6] text-[#4d6f1f]',
-                'image' => 'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=200&q=80',
-            ],
-        ];
     }
 }

@@ -185,7 +185,7 @@
                 <div class="absolute right-16 -bottom-14 w-36 h-36 rounded-full border-[16px] border-white/10 pointer-events-none"></div>
 
                 <div class="relative z-10 max-w-2xl space-y-3">
-                    <p class="text-xs font-medium text-white/85">Selasa, 18 Juni 2024</p>
+                    <p class="text-xs font-medium text-white/85">{{ now('Asia/Jakarta')->locale('id')->translatedFormat('l, d F Y') }}</p>
                     <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight">
                         Halo, {{ $firstName }}. Ada yang bisa kami bantu temukan?
                     </h1>

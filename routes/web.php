@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ClaimController as AdminClaimController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Student\ClaimController as StudentClaimController;
 use App\Http\Controllers\Student\ItemController as StudentItemController;
 use App\Http\Controllers\Student\ReportController as StudentReportController;
@@ -27,8 +28,14 @@ Route::middleware(['auth', 'role:mahasiswa'])->prefix('student')->name('student.
     Route::get('/barang/{type}/{id}', [StudentItemController::class, 'show'])
         ->whereIn('type', ['hilang', 'ditemukan'])
         ->name('items.show');
+    Route::get('/barang/ditemukan/{id}/klaim', [StudentClaimController::class, 'create'])->name('claims.create');
+    Route::post('/barang/ditemukan/{id}/klaim', [StudentClaimController::class, 'store'])->name('claims.store');
     Route::get('/laporan-saya', [StudentReportController::class, 'index'])->name('reports.index');
+    Route::get('/lapor-barang', [StudentReportController::class, 'create'])->name('reports.create');
+    Route::post('/lapor-barang', [StudentReportController::class, 'store'])->name('reports.store');
     Route::get('/klaim-saya', [StudentClaimController::class, 'index'])->name('claims.index');
+    Route::get('/profil', [ProfileController::class, 'show'])->name('profile.show');
+    Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function (): void {
@@ -37,4 +44,6 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/klaim', [AdminClaimController::class, 'index'])->name('claims.index');
     Route::get('/klaim/{id}', [AdminClaimController::class, 'show'])->name('claims.show');
     Route::post('/klaim/{id}/verifikasi', [AdminClaimController::class, 'verify'])->name('claims.verify');
+    Route::get('/profil', [ProfileController::class, 'show'])->name('profile.show');
+    Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 });

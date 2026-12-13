@@ -96,7 +96,7 @@
             {{-- Action Button --}}
             <div class="pt-2">
                 <a
-                    href="#"
+                    href="{{ $isLost ? '#' : route('student.claims.create', $item['id']) }}"
                     class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#5c8127] hover:bg-[#4c6b1f] active:bg-[#415c1a] px-5 py-3 text-sm font-semibold text-white shadow-sm transition"
                 >
                     <span>{{ $ctaLabel }}</span>

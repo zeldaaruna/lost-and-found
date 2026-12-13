@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
+use App\Models\Barang;
 use App\Models\Klaim;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ClaimController extends Controller
@@ -63,5 +66,57 @@ class ClaimController extends Controller
                 'status' => $status,
             ],
         ]);
+    }
+
+    public function create(int $id): View
+    {
+        $barang = Barang::with('laporans')->where('item_type', 'ditemukan')->findOrFail($id);
+        $laporan = $barang->laporans->first();
+
+        abort_if(! $laporan, 404);
+
+        return view('student.claims.create', [
+            'barang' => $barang,
+            'laporan' => $laporan,
+            'claimDate' => now(),
+        ]);
+    }
+
+    public function store(Request $request, int $id): RedirectResponse
+    {
+        $barang = Barang::with('laporans')->where('item_type', 'ditemukan')->findOrFail($id);
+        $laporan = $barang->laporans->first();
+
+        abort_if(! $laporan, 404);
+
+        $validated = $request->validate([
+            'ownership_proof' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
+            'additional_notes' => ['required', 'string', 'max:2000'],
+        ], [
+            'ownership_proof.required' => 'Bukti kepemilikan wajib diunggah.',
+            'ownership_proof.file' => 'Bukti kepemilikan harus berupa file yang valid.',
+            'ownership_proof.mimes' => 'Format bukti kepemilikan harus JPG, PNG, atau PDF.',
+            'ownership_proof.max' => 'Ukuran file bukti kepemilikan maksimal 5 MB.',
+            'additional_notes.required' => 'Keterangan kepemilikan wajib diisi.',
+        ]);
+
+        $proofPath = Storage::disk('public')->putFile('claims', $request->file('ownership_proof'));
+        $nextNumber = str_pad((string) ((Klaim::max('id') ?? 0) + 1), 3, '0', STR_PAD_LEFT);
+
+        Klaim::create([
+            'claim_code' => 'KLM-' . now()->format('Y') . '-' . $nextNumber,
+            'user_id' => auth()->id(),
+            'laporan_id' => $laporan->id,
+            'claim_date' => now(),
+            'claimant_relation' => 'Pemilik langsung',
+            'contact_information' => auth()->user()?->email,
+            'ownership_proof' => '/storage/' . $proofPath,
+            'additional_notes' => $validated['additional_notes'],
+            'claim_status' => 'Menunggu verifikasi',
+        ]);
+
+        return redirect()
+            ->route('student.claims.index')
+            ->with('status_message', 'Klaim barang berhasil dikirim dan sedang menunggu verifikasi admin.');
     }
 }

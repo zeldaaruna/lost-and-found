@@ -64,14 +64,14 @@
                     <span>Barang Ditemukan</span>
                 </a>
 
-                <a href="#" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-white/85 hover:bg-white/10 hover:text-white transition">
+                <a href="{{ route('student.reports.create') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('student.reports.create') ? 'bg-white/20 text-white font-semibold shadow-xs' : 'text-white/85 hover:bg-white/10 hover:text-white' }}">
                     <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                     </svg>
                     <span>Lapor Barang</span>
                 </a>
 
-                <a href="{{ route('student.reports.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('student.reports.*') ? 'bg-white/20 text-white font-semibold shadow-xs' : 'text-white/85 hover:bg-white/10 hover:text-white' }}">
+                <a href="{{ route('student.reports.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('student.reports.index') ? 'bg-white/20 text-white font-semibold shadow-xs' : 'text-white/85 hover:bg-white/10 hover:text-white' }}">
                     <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
@@ -85,7 +85,7 @@
                     <span>Klaim Saya</span>
                 </a>
 
-                <a href="#" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-white/85 hover:bg-white/10 hover:text-white transition">
+                <a href="{{ route('student.profile.show') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('student.profile.*') ? 'bg-white/20 text-white font-semibold shadow-xs' : 'text-white/85 hover:bg-white/10 hover:text-white' }}">
                     <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                     </svg>

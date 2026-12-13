@@ -3,8 +3,12 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
+use App\Models\Barang;
 use App\Models\Laporan;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ReportController extends Controller
@@ -66,5 +70,80 @@ class ReportController extends Controller
                 'status' => $status,
             ],
         ]);
+    }
+
+    public function create(Request $request): View
+    {
+        $type = in_array($request->query('type'), ['hilang', 'ditemukan'], true)
+            ? (string) $request->query('type')
+            : 'hilang';
+
+        return view('student.reports.create', [
+            'defaultType' => $type,
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'report_type' => ['required', 'in:hilang,ditemukan'],
+            'item_name' => ['required', 'string', 'max:255'],
+            'category' => ['required', 'string', 'max:100'],
+            'color' => ['required', 'string', 'max:100'],
+            'location' => ['required', 'string', 'max:150'],
+            'item_date' => ['required', 'date'],
+            'item_time' => ['required', 'date_format:H:i'],
+            'description' => ['required', 'string', 'max:2000'],
+            'photo' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
+        ], [
+            'report_type.required' => 'Kategori laporan wajib dipilih.',
+            'item_name.required' => 'Nama barang wajib diisi.',
+            'category.required' => 'Jenis barang wajib dipilih.',
+            'color.required' => 'Warna barang wajib diisi.',
+            'location.required' => 'Lokasi wajib dipilih.',
+            'item_date.required' => 'Tanggal wajib diisi.',
+            'item_time.required' => 'Waktu wajib diisi.',
+            'description.required' => 'Deskripsi detail barang wajib diisi.',
+            'photo.required' => 'Foto barang wajib diunggah.',
+            'photo.image' => 'File harus berupa gambar.',
+            'photo.mimes' => 'Format foto harus JPG atau PNG.',
+            'photo.max' => 'Ukuran foto maksimal 5 MB.',
+        ]);
+
+        $photoPath = Storage::disk('public')->putFile('barangs', $request->file('photo'));
+        $photoUrl = '/storage/' . $photoPath;
+        $dateTime = $validated['item_date'] . ' ' . $validated['item_time'] . ':00';
+        $initialStatus = $validated['report_type'] === 'hilang' ? 'Mencari' : 'Diamankan';
+
+        DB::transaction(function () use ($validated, $photoUrl, $dateTime, $initialStatus): void {
+            $barang = Barang::create([
+                'item_name' => $validated['item_name'],
+                'category' => $validated['category'],
+                'color' => $validated['color'],
+                'description' => $validated['description'],
+                'item_type' => $validated['report_type'],
+                'item_date' => $dateTime,
+                'location' => $validated['location'],
+                'detail_location' => $validated['location'],
+                'photo' => $photoUrl,
+                'item_status' => $initialStatus,
+            ]);
+
+            $nextNumber = (Laporan::max('id') ?? 0) + 2407;
+
+            Laporan::create([
+                'report_code' => '#BRG-' . $nextNumber,
+                'user_id' => auth()->id(),
+                'barang_id' => $barang->id,
+                'report_type' => $validated['report_type'],
+                'report_date' => $dateTime,
+                'contact_information' => auth()->user()?->email,
+                'report_status' => $initialStatus,
+            ]);
+        });
+
+        return redirect()
+            ->route('student.reports.index')
+            ->with('status_message', 'Laporan barang berhasil dikirim dan tercatat di sistem.');
     }
 }

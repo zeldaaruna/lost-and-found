@@ -10,6 +10,12 @@
 @endsection
 
 @section('content')
+    @if (session('status_message'))
+        <div class="rounded-xl border border-[#c7e09b] bg-[#edf8c6] px-4 py-3 text-sm font-medium text-[#3f5c16]" role="status">
+            {{ session('status_message') }}
+        </div>
+    @endif
+
     {{-- 3 Stat Cards --}}
     <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 flex items-center gap-4 shadow-2xs">

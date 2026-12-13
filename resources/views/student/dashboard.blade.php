@@ -96,7 +96,7 @@
                     <span>Barang Ditemukan</span>
                 </a>
 
-                <a href="#" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-white/85 hover:bg-white/10 hover:text-white transition">
+                <a href="{{ route('student.reports.create') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-white/85 hover:bg-white/10 hover:text-white transition">
                     <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                     </svg>
@@ -117,7 +117,7 @@
                     <span>Klaim Saya</span>
                 </a>
 
-                <a href="#" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-white/85 hover:bg-white/10 hover:text-white transition">
+                <a href="{{ route('student.profile.show') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-white/85 hover:bg-white/10 hover:text-white transition">
                     <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                     </svg>
@@ -196,13 +196,13 @@
                     </p>
 
                     <div class="pt-2 flex flex-wrap items-center gap-3">
-                        <a href="#" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#e7f4c7] hover:bg-[#dcf0af] text-[#3f5c16] text-sm font-semibold transition">
+                        <a href="{{ route('student.reports.create', ['type' => 'hilang']) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#e7f4c7] hover:bg-[#dcf0af] text-[#3f5c16] text-sm font-semibold transition">
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
                             </svg>
                             <span>Lapor Kehilangan</span>
                         </a>
-                        <a href="#" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-sm font-semibold backdrop-blur-xs transition">
+                        <a href="{{ route('student.reports.create', ['type' => 'ditemukan']) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-sm font-semibold backdrop-blur-xs transition">
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                             </svg>

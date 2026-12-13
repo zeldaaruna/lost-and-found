@@ -14,9 +14,7 @@
         <section class="relative bg-gradient-to-br from-[#7ea140] via-[#63882b] to-[#43641a] text-white p-7 sm:p-10 lg:p-12 flex flex-col justify-between gap-8">
             {{-- Brand Header --}}
             <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-full bg-white/95 p-1 flex items-center justify-center shadow-sm shrink-0">
-                    <img src="{{ asset('images/logo-upnvj.png') }}" alt="Logo UPNVJ" class="w-full h-full object-contain">
-                </div>
+                <img src="{{ asset('images/logo-upnvj.png') }}" alt="Logo UPNVJ" class="w-12 h-12 object-contain shrink-0">
                 <div>
                     <h1 class="text-lg sm:text-xl font-bold leading-tight tracking-tight">UPNVJ Lost &amp; Found</h1>
                     <p class="text-[11px] sm:text-xs font-medium tracking-wider text-white/85 uppercase">Kampus Aman, Barang Kembali</p>

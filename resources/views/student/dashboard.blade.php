@@ -64,9 +64,7 @@
         <div>
             {{-- Brand --}}
             <div class="px-5 py-6 flex items-center gap-3 border-b border-white/15">
-                <div class="w-10 h-10 rounded-full bg-white p-1 flex items-center justify-center shrink-0 shadow-xs">
-                    <img src="{{ asset('images/logo-upnvj.png') }}" alt="Logo UPNVJ" class="w-full h-full object-contain">
-                </div>
+                <img src="{{ asset('images/logo-upnvj.png') }}" alt="Logo UPNVJ" class="w-10 h-10 object-contain shrink-0">
                 <div class="min-w-0">
                     <p class="text-sm font-bold leading-tight truncate">UPNVJ Lost &amp; Found</p>
                     <p class="text-[10px] tracking-wider text-white/80 uppercase truncate">Kampus Aman, Barang Kembali</p>

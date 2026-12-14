@@ -296,7 +296,7 @@
                                             </span>
                                         </td>
                                         <td class="py-3.5 px-4 text-right whitespace-nowrap">
-                                            <a href="#" class="text-xs font-semibold text-[#5c8127] hover:text-[#44611b] hover:underline">
+                                            <a href="{{ route('admin.reports.show', $report['laporan_id']) }}" class="text-xs font-semibold text-[#5c8127] hover:text-[#44611b] hover:underline">
                                                 Lihat detail
                                             </a>
                                         </td>

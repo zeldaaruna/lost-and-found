@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Laporan;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class ReportController extends Controller
@@ -19,6 +21,7 @@ class ReportController extends Controller
 
                 return [
                     'id' => $barang->id,
+                    'laporan_id' => $laporan->id,
                     'report_code' => $laporan->report_code,
                     'name' => $barang->item_name,
                     'category' => $barang->category,
@@ -59,5 +62,41 @@ class ReportController extends Controller
                 'status' => $status,
             ],
         ]);
+    }
+
+    public function show(int $id): View
+    {
+        $laporan = Laporan::with(['user', 'barang'])->findOrFail($id);
+
+        return view('admin.reports.show', [
+            'laporan' => $laporan,
+            'statuses' => ['Mencari', 'Diamankan', 'Selesai'],
+        ]);
+    }
+
+    public function updateStatus(Request $request, int $id): RedirectResponse
+    {
+        $laporan = Laporan::with('barang')->findOrFail($id);
+
+        $validated = $request->validate([
+            'report_status' => ['required', 'in:Mencari,Diamankan,Selesai'],
+        ], [
+            'report_status.required' => 'Status laporan wajib dipilih.',
+            'report_status.in' => 'Status laporan tidak valid.',
+        ]);
+
+        DB::transaction(function () use ($laporan, $validated): void {
+            $laporan->update([
+                'report_status' => $validated['report_status'],
+            ]);
+
+            $laporan->barang?->update([
+                'item_status' => $validated['report_status'],
+            ]);
+        });
+
+        return redirect()
+            ->route('admin.reports.show', $laporan->id)
+            ->with('status_message', "Status laporan {$laporan->report_code} berhasil diperbarui menjadi {$validated['report_status']}.");
     }
 }

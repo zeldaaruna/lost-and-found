@@ -41,6 +41,8 @@ Route::middleware(['auth', 'role:mahasiswa'])->prefix('student')->name('student.
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::get('/laporan', [AdminReportController::class, 'index'])->name('reports.index');
+    Route::get('/laporan/{id}', [AdminReportController::class, 'show'])->name('reports.show');
+    Route::patch('/laporan/{id}/status', [AdminReportController::class, 'updateStatus'])->name('reports.updateStatus');
     Route::get('/klaim', [AdminClaimController::class, 'index'])->name('claims.index');
     Route::get('/klaim/{id}', [AdminClaimController::class, 'show'])->name('claims.show');
     Route::post('/klaim/{id}/verifikasi', [AdminClaimController::class, 'verify'])->name('claims.verify');

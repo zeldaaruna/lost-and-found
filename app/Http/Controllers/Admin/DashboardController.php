@@ -20,6 +20,7 @@ class DashboardController extends Controller
 
                 return [
                     'id' => $barang->id,
+                    'laporan_id' => $laporan->id,
                     'report_code' => $laporan->report_code,
                     'name' => $barang->item_name,
                     'category' => $barang->category,

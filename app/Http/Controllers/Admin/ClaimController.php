@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Klaim;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class ClaimController extends Controller
@@ -57,7 +58,7 @@ class ClaimController extends Controller
 
     public function verify(Request $request, int $id): RedirectResponse
     {
-        $klaim = Klaim::findOrFail($id);
+        $klaim = Klaim::with('laporan.barang')->findOrFail($id);
 
         $validated = $request->validate([
             'decision' => ['required', 'in:approve,reject'],
@@ -69,14 +70,21 @@ class ClaimController extends Controller
         $newStatus = $validated['decision'] === 'approve' ? 'Disetujui' : 'Ditolak';
         $notes = trim((string) ($validated['verification_notes'] ?? ''));
 
-        $klaim->update([
-            'claim_status' => $newStatus,
-            'verified_by' => auth()->id(),
-            'verification_date' => now(),
-            'verification_notes' => $notes !== ''
-                ? $notes
-                : ($newStatus === 'Disetujui' ? 'Bukti kepemilikan sesuai dan disetujui admin.' : 'Ditolak oleh admin.'),
-        ]);
+        DB::transaction(function () use ($klaim, $newStatus, $notes): void {
+            $klaim->update([
+                'claim_status' => $newStatus,
+                'verified_by' => auth()->id(),
+                'verification_date' => now(),
+                'verification_notes' => $notes !== ''
+                    ? $notes
+                    : ($newStatus === 'Disetujui' ? 'Bukti kepemilikan sesuai dan disetujui admin.' : 'Ditolak oleh admin.'),
+            ]);
+
+            if ($newStatus === 'Disetujui') {
+                $klaim->laporan?->update(['report_status' => 'Selesai']);
+                $klaim->laporan?->barang?->update(['item_status' => 'Selesai']);
+            }
+        });
 
         return redirect()
             ->route('admin.claims.show', $klaim->id)

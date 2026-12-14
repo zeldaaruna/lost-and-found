@@ -14,7 +14,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $student = User::updateOrCreate(
-            ['email' => 'mahasiswa@upnvj.ac.id'],
+            ['email' => '2210511001@mahasiswa.upnvj.ac.id'],
             [
                 'name' => 'Alya Ramadhani',
                 'password' => Hash::make('password123'),

@@ -109,7 +109,7 @@
                             required
                             autocomplete="email"
                             autofocus
-                            placeholder="{{ $selectedRole === 'admin' ? 'admin@upnvj.ac.id' : 'mahasiswa@upnvj.ac.id' }}"
+                            placeholder="Masukkan email UPNVJ"
                             class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#63882b] focus:outline-none focus:ring-2 focus:ring-[#63882b]/20 transition"
                         >
                     </div>
@@ -173,9 +173,7 @@
                     const role = tab.dataset.role;
                     roleInput.value = role;
 
-                    emailInput.placeholder = role === 'admin'
-                        ? 'admin@upnvj.ac.id'
-                        : 'mahasiswa@upnvj.ac.id';
+                    emailInput.placeholder = 'Masukkan email UPNVJ';
 
                     roleTabs.forEach((btn) => {
                         const isActive = btn.dataset.role === role;

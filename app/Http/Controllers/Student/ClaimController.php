@@ -68,12 +68,20 @@ class ClaimController extends Controller
         ]);
     }
 
-    public function create(int $id): View
+    public function create(int $id): View|RedirectResponse
     {
-        $barang = Barang::with('laporans')->where('item_type', 'ditemukan')->findOrFail($id);
+        $barang = Barang::with('laporans.klaims')->where('item_type', 'ditemukan')->findOrFail($id);
         $laporan = $barang->laporans->first();
 
         abort_if(! $laporan, 404);
+
+        if ($activeStatus = $this->activeClaimStatus($barang)) {
+            return redirect()
+                ->route('student.items.show', ['type' => 'ditemukan', 'id' => $barang->id])
+                ->withErrors(['claim' => $activeStatus === 'Disetujui'
+                    ? 'Barang ini sudah diklaim.'
+                    : 'Barang ini sedang dalam proses klaim.']);
+        }
 
         return view('student.claims.create', [
             'barang' => $barang,
@@ -84,10 +92,18 @@ class ClaimController extends Controller
 
     public function store(Request $request, int $id): RedirectResponse
     {
-        $barang = Barang::with('laporans')->where('item_type', 'ditemukan')->findOrFail($id);
+        $barang = Barang::with('laporans.klaims')->where('item_type', 'ditemukan')->findOrFail($id);
         $laporan = $barang->laporans->first();
 
         abort_if(! $laporan, 404);
+
+        if ($activeStatus = $this->activeClaimStatus($barang)) {
+            return redirect()
+                ->route('student.items.show', ['type' => 'ditemukan', 'id' => $barang->id])
+                ->withErrors(['claim' => $activeStatus === 'Disetujui'
+                    ? 'Barang ini sudah diklaim.'
+                    : 'Barang ini sedang dalam proses klaim.']);
+        }
 
         $validated = $request->validate([
             'ownership_proof' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
@@ -118,5 +134,22 @@ class ClaimController extends Controller
         return redirect()
             ->route('student.claims.index')
             ->with('status_message', 'Klaim barang berhasil dikirim dan sedang menunggu verifikasi admin.');
+    }
+
+    private function activeClaimStatus(Barang $barang): ?string
+    {
+        $statuses = $barang->laporans
+            ->flatMap(fn ($laporan) => $laporan->klaims)
+            ->pluck('claim_status');
+
+        if ($statuses->contains('Disetujui')) {
+            return 'Disetujui';
+        }
+
+        if ($statuses->contains('Menunggu verifikasi')) {
+            return 'Menunggu verifikasi';
+        }
+
+        return null;
     }
 }

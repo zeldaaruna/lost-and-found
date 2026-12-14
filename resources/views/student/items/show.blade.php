@@ -95,15 +95,43 @@
 
             {{-- Action Button --}}
             <div class="pt-2">
-                <a
-                    href="{{ $isLost ? '#' : route('student.claims.create', $item['id']) }}"
-                    class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#5c8127] hover:bg-[#4c6b1f] active:bg-[#415c1a] px-5 py-3 text-sm font-semibold text-white shadow-sm transition"
-                >
-                    <span>{{ $ctaLabel }}</span>
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                    </svg>
-                </a>
+                @if ($isLost)
+                    <a
+                        href="#"
+                        class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#5c8127] hover:bg-[#4c6b1f] active:bg-[#415c1a] px-5 py-3 text-sm font-semibold text-white shadow-sm transition"
+                    >
+                        <span>{{ $ctaLabel }}</span>
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                        </svg>
+                    </a>
+                @elseif (($claimState ?? 'available') === 'approved')
+                    <button
+                        type="button"
+                        disabled
+                        class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-200 px-5 py-3 text-sm font-semibold text-slate-500 cursor-not-allowed"
+                    >
+                        <span>Barang Sudah Diklaim</span>
+                    </button>
+                @elseif (($claimState ?? 'available') === 'pending')
+                    <button
+                        type="button"
+                        disabled
+                        class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-200 px-5 py-3 text-sm font-semibold text-slate-500 cursor-not-allowed"
+                    >
+                        <span>Sedang Dalam Proses Klaim</span>
+                    </button>
+                @else
+                    <a
+                        href="{{ route('student.claims.create', $item['id']) }}"
+                        class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#5c8127] hover:bg-[#4c6b1f] active:bg-[#415c1a] px-5 py-3 text-sm font-semibold text-white shadow-sm transition"
+                    >
+                        <span>{{ $ctaLabel }}</span>
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                        </svg>
+                    </a>
+                @endif
             </div>
         </div>
     </div>

@@ -21,11 +21,27 @@ class ItemController extends Controller
 
     public function show(string $type, int $id): View
     {
-        $barang = Barang::where('item_type', $type)->findOrFail($id);
+        $barang = Barang::with('laporans.klaims')
+            ->where('item_type', $type)
+            ->findOrFail($id);
+
+        $claimState = 'available';
+        if ($type === 'ditemukan') {
+            $statuses = $barang->laporans
+                ->flatMap(fn ($laporan) => $laporan->klaims)
+                ->pluck('claim_status');
+
+            if ($statuses->contains('Disetujui')) {
+                $claimState = 'approved';
+            } elseif ($statuses->contains('Menunggu verifikasi')) {
+                $claimState = 'pending';
+            }
+        }
 
         return view('student.items.show', [
             'item' => $this->mapBarang($barang),
             'type' => $type,
+            'claimState' => $claimState,
         ]);
     }
 

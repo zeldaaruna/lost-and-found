@@ -94,6 +94,7 @@
             </div>
 
             {{-- Action Button --}}
+            @if (! ($isReporter ?? false))
             <div class="pt-2">
                 @if ($isLost)
                     <a
@@ -133,6 +134,7 @@
                     </a>
                 @endif
             </div>
+            @endif
         </div>
     </div>
 @endsection

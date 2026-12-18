@@ -45,6 +45,7 @@ class ReturnController extends Controller
         $laporan = $barang->laporans->first();
 
         abort_if(! $laporan, 404);
+        abort_if((int) $laporan->user_id === (int) auth()->id(), 403, 'Pemilik laporan tidak dapat mengajukan pengembalian untuk laporannya sendiri.');
 
         return view('student.returns.create', [
             'barang' => $barang,
@@ -59,6 +60,7 @@ class ReturnController extends Controller
         $laporan = $barang->laporans->first();
 
         abort_if(! $laporan, 404);
+        abort_if((int) $laporan->user_id === (int) auth()->id(), 403, 'Pemilik laporan tidak dapat mengajukan pengembalian untuk laporannya sendiri.');
 
         $validated = $request->validate([
             'ownership_proof' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],

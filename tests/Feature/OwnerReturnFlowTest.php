@@ -52,12 +52,22 @@ test('owner-driven return flow satisfies all 10 business rules', function (): vo
     $this->actingAs($otherStudent)->get(route('student.returns.show', $pgm1->id))->assertForbidden();
     $this->actingAs($otherStudent)->post(route('student.returns.decide', $pgm1->id), ['decision' => 'approve'])->assertForbidden();
 
-    // 10. Owner cannot approve their own return submission
+    // 10. Owner cannot submit or approve their own return submission
     $this->actingAs($owner)->post(route('student.returns.store', $barang->id), [
         'ownership_proof' => UploadedFile::fake()->image('self.jpg'),
         'additional_notes' => 'Self submission',
+    ])->assertForbidden();
+
+    $selfPgm = Pengembalian::create([
+        'return_code' => 'PGM-SELF-001',
+        'user_id' => $owner->id,
+        'laporan_id' => $laporan->id,
+        'return_date' => now(),
+        'contact_information' => $owner->email,
+        'found_photo' => '/storage/returns/self.jpg',
+        'additional_notes' => 'Self submission',
+        'return_status' => 'Menunggu verifikasi',
     ]);
-    $selfPgm = Pengembalian::latest('id')->firstOrFail();
     $this->actingAs($owner)->post(route('student.returns.decide', $selfPgm->id), ['decision' => 'approve'])->assertForbidden();
 
     // 6 & 7. Owner rejects Finder A -> status Ditolak, laporan stays Mencari, history preserved, Finder B can submit

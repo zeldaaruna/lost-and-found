@@ -74,6 +74,7 @@ class ClaimController extends Controller
         $laporan = $barang->laporans->first();
 
         abort_if(! $laporan, 404);
+        abort_if((int) $laporan->user_id === (int) auth()->id(), 403, 'Pelapor tidak dapat mengajukan klaim untuk barang yang dilaporkannya sendiri.');
 
         if ($activeStatus = $this->activeClaimStatus($barang)) {
             return redirect()
@@ -96,6 +97,7 @@ class ClaimController extends Controller
         $laporan = $barang->laporans->first();
 
         abort_if(! $laporan, 404);
+        abort_if((int) $laporan->user_id === (int) auth()->id(), 403, 'Pelapor tidak dapat mengajukan klaim untuk barang yang dilaporkannya sendiri.');
 
         if ($activeStatus = $this->activeClaimStatus($barang)) {
             return redirect()

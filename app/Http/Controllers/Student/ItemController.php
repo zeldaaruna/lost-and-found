@@ -38,10 +38,13 @@ class ItemController extends Controller
             }
         }
 
+        $isReporter = $barang->laporans->contains('user_id', auth()->id());
+
         return view('student.items.show', [
             'item' => $this->mapBarang($barang),
             'type' => $type,
             'claimState' => $claimState,
+            'isReporter' => $isReporter,
         ]);
     }
 

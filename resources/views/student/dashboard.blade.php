@@ -142,7 +142,7 @@
     <div class="flex-1 min-w-0 flex flex-col lg:pl-64">
         {{-- Topbar --}}
         <header class="sticky top-0 z-20 h-16 bg-white border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3 flex-1 max-w-xl">
+            <div class="flex items-center gap-3 flex-1 min-w-0">
                 <button
                     type="button"
                     id="open-sidebar"
@@ -166,7 +166,7 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-3 shrink-0">
+            <div class="flex items-center gap-3 shrink-0 sm:border-l sm:border-slate-200 sm:pl-4">
                 <div class="w-9 h-9 rounded-full bg-[#e8f2d6] text-[#4d6f1f] font-bold text-xs flex items-center justify-center">
                     {{ $initials ?: 'MH' }}
                 </div>

@@ -152,6 +152,8 @@
     </div>
 </div>
 
+@include('components.image-lightbox')
+
 <script>
     document.addEventListener('DOMContentLoaded', () => {
         const sidebar = document.getElementById('sidebar');

@@ -210,7 +210,12 @@
                 <div class="space-y-4">
                     @foreach ($laporan->pengembalians as $pgm)
                         <article class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 sm:p-5 flex flex-col md:flex-row gap-4 items-start">
-                            <a href="{{ $pgm->found_photo }}" target="_blank" rel="noopener noreferrer" class="shrink-0">
+                            <a
+                                href="{{ $pgm->found_photo }}"
+                                data-lightbox-src="{{ $pgm->found_photo }}"
+                                data-lightbox-alt="Foto bukti pengembalian"
+                                class="shrink-0 cursor-zoom-in"
+                            >
                                 <img
                                     src="{{ $pgm->found_photo }}"
                                     alt="Foto bukti pengembalian"

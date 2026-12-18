@@ -47,7 +47,12 @@
             @php
                 $reportPhoto = $pengembalian->laporan->barang->photo ?? $pengembalian->found_photo;
             @endphp
-            <a href="{{ $reportPhoto }}" target="_blank" rel="noopener noreferrer" class="relative block flex-1 min-h-64 overflow-hidden rounded-xl border border-slate-200/80 bg-slate-100">
+            <a
+                href="{{ $reportPhoto }}"
+                data-lightbox-src="{{ $reportPhoto }}"
+                data-lightbox-alt="{{ $pengembalian->laporan->barang->item_name }}"
+                class="relative block flex-1 min-h-64 overflow-hidden rounded-xl border border-slate-200/80 bg-slate-100 cursor-zoom-in"
+            >
                 <img
                     src="{{ $reportPhoto }}"
                     alt="{{ $pengembalian->laporan->barang->item_name }}"
@@ -81,7 +86,12 @@
 
             <div class="pt-3 border-t border-slate-100 space-y-2">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Foto Bukti Pengembalian</h3>
-                <a href="{{ $pengembalian->found_photo }}" target="_blank" rel="noopener noreferrer" class="block">
+                <a
+                    href="{{ $pengembalian->found_photo }}"
+                    data-lightbox-src="{{ $pengembalian->found_photo }}"
+                    data-lightbox-alt="Foto bukti pengembalian"
+                    class="block cursor-zoom-in"
+                >
                     <img
                         src="{{ $pengembalian->found_photo }}"
                         alt="Foto bukti pengembalian"

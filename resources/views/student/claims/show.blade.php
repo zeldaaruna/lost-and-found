@@ -40,7 +40,12 @@
                 </span>
             </div>
 
-            <a href="{{ $barang->photo }}" target="_blank" rel="noopener noreferrer" class="relative block flex-1 min-h-64 overflow-hidden rounded-xl border border-slate-200/80 bg-slate-100">
+            <a
+                href="{{ $barang->photo }}"
+                data-lightbox-src="{{ $barang->photo }}"
+                data-lightbox-alt="{{ $barang->item_name }}"
+                class="relative block flex-1 min-h-64 overflow-hidden rounded-xl border border-slate-200/80 bg-slate-100 cursor-zoom-in"
+            >
                 <img
                     src="{{ $barang->photo }}"
                     alt="{{ $barang->item_name }}"
@@ -83,7 +88,12 @@
                                 $isImage = preg_match('/\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i', (string) $filePath);
                             @endphp
                             @if ($isImage)
-                                <a href="{{ $filePath }}" target="_blank" rel="noopener noreferrer" class="block">
+                                <a
+                                    href="{{ $filePath }}"
+                                    data-lightbox-src="{{ $filePath }}"
+                                    data-lightbox-alt="Bukti kepemilikan"
+                                    class="block cursor-zoom-in"
+                                >
                                     <img
                                         src="{{ $filePath }}"
                                         alt="Bukti kepemilikan"

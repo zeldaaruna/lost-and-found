@@ -100,7 +100,12 @@
                                 $isImage = preg_match('/\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i', (string) $filePath);
                             @endphp
                             @if ($isImage)
-                                <a href="{{ $filePath }}" target="_blank" rel="noopener noreferrer" class="block">
+                                <a
+                                    href="{{ $filePath }}"
+                                    data-lightbox-src="{{ $filePath }}"
+                                    data-lightbox-alt="Bukti kepemilikan"
+                                    class="block cursor-zoom-in"
+                                >
                                     <img
                                         src="{{ $filePath }}"
                                         alt="Bukti kepemilikan"

@@ -74,6 +74,17 @@ class ClaimController extends Controller
         ]);
     }
 
+    public function show(int $id): View
+    {
+        $klaim = Klaim::with(['user:id,name,email', 'laporan.barang'])->findOrFail($id);
+
+        abort_if((int) $klaim->user_id !== (int) auth()->id(), 403, 'Anda tidak memiliki akses ke pengajuan klaim ini.');
+
+        return view('student.claims.show', [
+            'klaim' => $klaim,
+        ]);
+    }
+
     public function create(int $id): View|RedirectResponse
     {
         $barang = Barang::with('laporans.klaims')->where('item_type', 'ditemukan')->findOrFail($id);

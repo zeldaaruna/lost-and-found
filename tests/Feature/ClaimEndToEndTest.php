@@ -83,4 +83,22 @@ test('end-to-end found item claim flow works with proper authorization', functio
         ->and($laporan->fresh()->report_status)->toBe('Selesai')
         ->and($barang->fresh()->item_status)->toBe('Selesai')
         ->and(Pengembalian::count())->toBe($initialReturnsCount);
+
+    // 6. Detail Pengajuan Klaim mahasiswa: pemilik bisa akses, pengguna lain ditolak (403)
+    $this->actingAs($claimer)
+        ->get(route('student.claims.index'))
+        ->assertOk()
+        ->assertSee(route('student.claims.show', $klaim2->id));
+
+    $this->actingAs($claimer)
+        ->get(route('student.claims.show', $klaim2->id))
+        ->assertOk()
+        ->assertSee($klaim2->claim_code)
+        ->assertSee('Tumbler Corkcicle Putih')
+        ->assertSee('Disetujui')
+        ->assertDontSee('Setujui Klaim');
+
+    $this->actingAs($finder)
+        ->get(route('student.claims.show', $klaim2->id))
+        ->assertForbidden();
 });

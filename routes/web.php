@@ -42,6 +42,7 @@ Route::middleware(['auth', 'role:mahasiswa'])->prefix('student')->name('student.
     Route::get('/lapor-barang', [StudentReportController::class, 'create'])->name('reports.create');
     Route::post('/lapor-barang', [StudentReportController::class, 'store'])->name('reports.store');
     Route::get('/klaim-saya', [StudentClaimController::class, 'index'])->name('claims.index');
+    Route::get('/klaim/{id}', [StudentClaimController::class, 'show'])->name('claims.show');
     Route::get('/profil', [ProfileController::class, 'show'])->name('profile.show');
     Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 });

@@ -155,7 +155,7 @@
                                 </td>
                                 <td class="py-3.5 px-4 text-right whitespace-nowrap">
                                     <a
-                                        href="{{ route('student.items.show', ['type' => $claim['item_type'], 'id' => $claim['item_id']]) }}"
+                                        href="{{ route('student.claims.show', $claim['id']) }}"
                                         class="text-xs font-semibold text-[#5c8127] hover:text-[#44611b] hover:underline"
                                     >
                                         Lihat detail

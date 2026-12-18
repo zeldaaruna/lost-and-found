@@ -28,41 +28,24 @@
         : 0;
     $completedReportsCount = $user ? $user->laporans()->where('report_status', 'Selesai')->count() : 0;
 
-    $recentItems = [
-        [
-            'id' => 1,
-            'type' => 'hilang',
-            'status' => 'Hilang',
-            'status_bg' => 'bg-red-100 text-red-700',
-            'category' => 'Aksesori',
-            'name' => 'Jam Tangan Analog',
-            'location' => 'Perpustakaan',
-            'date' => '12 Jun 2024',
-            'image' => 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80',
-        ],
-        [
-            'id' => 3,
-            'type' => 'ditemukan',
-            'status' => 'Ditemukan',
-            'status_bg' => 'bg-lime-100 text-[#4d6f1f]',
-            'category' => 'Elektronik',
-            'name' => 'iPhone 12 Hitam',
-            'location' => 'Gedung FIK',
-            'date' => '11 Jun 2024',
-            'image' => 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=600&q=80',
-        ],
-        [
-            'id' => 2,
-            'type' => 'hilang',
-            'status' => 'Hilang',
-            'status_bg' => 'bg-red-100 text-red-700',
-            'category' => 'Aksesori',
-            'name' => 'Dompet Kulit Hitam',
-            'location' => 'Kantin Bhineka',
-            'date' => '10 Jun 2024',
-            'image' => 'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=600&q=80',
-        ],
-    ];
+    $recentItems = \App\Models\Barang::latest('item_date')
+        ->take(3)
+        ->get()
+        ->map(function (\App\Models\Barang $barang): array {
+            $isLost = $barang->item_type === 'hilang';
+
+            return [
+                'id' => $barang->id,
+                'type' => $barang->item_type,
+                'status' => $isLost ? 'Hilang' : 'Ditemukan',
+                'status_bg' => $isLost ? 'bg-red-100 text-red-700' : 'bg-lime-100 text-[#4d6f1f]',
+                'category' => $barang->category,
+                'name' => $barang->item_name,
+                'location' => $barang->location,
+                'date' => $barang->item_date->format('d M Y'),
+                'image' => $barang->photo ?? 'https://via.placeholder.com/600x400?text=No+Image',
+            ];
+        });
 @endphp
 
 <div class="min-h-screen flex">
@@ -123,6 +106,13 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     <span>Klaim Saya</span>
+                </a>
+
+                <a href="{{ route('student.returns.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-white/85 hover:bg-white/10 hover:text-white transition">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                    </svg>
+                    <span>Pengembalian Saya</span>
                 </a>
 
                 <a href="{{ route('student.profile.show') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-white/85 hover:bg-white/10 hover:text-white transition">

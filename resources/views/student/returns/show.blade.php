@@ -11,11 +11,14 @@
 
 @section('content')
     <div>
-        <a href="{{ route('student.reports.returns', $pengembalian->laporan_id) }}" class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-[#5c8127] transition">
+        <a
+            href="{{ ($isOwner ?? false) ? route('student.reports.returns', $pengembalian->laporan_id) : route('student.returns.index') }}"
+            class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-[#5c8127] transition"
+        >
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
-            <span>Kembali ke Daftar Pengajuan Masuk</span>
+            <span>{{ ($isOwner ?? false) ? 'Kembali ke Daftar Pengajuan Masuk' : 'Kembali ke Pengembalian Saya' }}</span>
         </a>
     </div>
 

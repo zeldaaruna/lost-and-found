@@ -83,6 +83,13 @@
                     <span>Klaim Saya</span>
                 </a>
 
+                <a href="{{ route('student.returns.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('student.returns.index') ? 'bg-white/20 text-white font-semibold shadow-xs' : 'text-white/85 hover:bg-white/10 hover:text-white' }}">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                    </svg>
+                    <span>Pengembalian Saya</span>
+                </a>
+
                 <a href="{{ route('student.profile.show') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('student.profile.*') ? 'bg-white/20 text-white font-semibold shadow-xs' : 'text-white/85 hover:bg-white/10 hover:text-white' }}">
                     <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />

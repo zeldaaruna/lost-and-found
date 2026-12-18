@@ -17,12 +17,61 @@ use Illuminate\View\View;
 
 class ReturnController extends Controller
 {
-    public function myReturns(): Collection
+    public function myReturns(Request $request): View
     {
-        return Pengembalian::with('laporan.barang')
+        $myReturns = Pengembalian::with('laporan.barang')
             ->where('user_id', (int) auth()->id())
             ->latest('return_date')
-            ->get();
+            ->get()
+            ->map(function (Pengembalian $item): array {
+                $barang = $item->laporan->barang;
+
+                return [
+                    'id' => $item->id,
+                    'return_code' => $item->return_code,
+                    'name' => $barang->item_name,
+                    'category' => $barang->category,
+                    'return_date' => $item->return_date->format('d M Y'),
+                    'status' => $item->return_status,
+                    'status_bg' => $item->return_status === 'Ditolak'
+                        ? 'bg-red-100 text-red-700'
+                        : 'bg-[#edf8c6] text-[#4d6f1f]',
+                    'verification_notes' => $item->verification_notes ?? '—',
+                    'image' => $barang->photo ?? 'https://via.placeholder.com/200?text=No+Image',
+                ];
+            });
+
+        $stats = [
+            'total' => $myReturns->count(),
+            'in_progress' => $myReturns->where('status', 'Menunggu verifikasi')->count(),
+            'completed' => $myReturns->whereIn('status', ['Disetujui', 'Ditolak'])->count(),
+        ];
+
+        $search = trim((string) $request->query('q', ''));
+        $category = trim((string) $request->query('category', ''));
+        $status = trim((string) $request->query('status', ''));
+
+        $returns = $myReturns
+            ->when($search !== '', fn ($col) => $col->filter(
+                fn (array $row) => str_contains(mb_strtolower($row['name']), mb_strtolower($search))
+                    || str_contains(mb_strtolower($row['return_code']), mb_strtolower($search))
+                    || str_contains(mb_strtolower($row['verification_notes']), mb_strtolower($search))
+            ))
+            ->when($category !== '', fn ($col) => $col->where('category', $category))
+            ->when($status !== '', fn ($col) => $col->where('status', $status))
+            ->values();
+
+        return view('student.returns.index', [
+            'returns' => $returns,
+            'stats' => $stats,
+            'categories' => $myReturns->pluck('category')->unique()->values(),
+            'statuses' => $myReturns->pluck('status')->unique()->values(),
+            'filters' => [
+                'q' => $search,
+                'category' => $category,
+                'status' => $status,
+            ],
+        ]);
     }
 
     public function notifications(Request $request): JsonResponse
@@ -118,6 +167,7 @@ class ReturnController extends Controller
 
         return view('student.returns.show', [
             'pengembalian' => $pengembalian,
+            'isOwner' => $isOwner,
             'canDecide' => $isOwner && ! $isFinder && $pengembalian->return_status === 'Menunggu verifikasi',
         ]);
     }

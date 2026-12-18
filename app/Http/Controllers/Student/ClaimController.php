@@ -18,6 +18,7 @@ class ClaimController extends Controller
 
         $myClaims = Klaim::with('laporan.barang')
             ->where('user_id', $userId)
+            ->whereHas('laporan', fn ($q) => $q->where('report_type', 'ditemukan'))
             ->latest('claim_date')
             ->get()
             ->map(function (Klaim $klaim): array {

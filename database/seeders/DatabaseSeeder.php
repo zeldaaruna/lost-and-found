@@ -22,7 +22,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        User::updateOrCreate(
+        $bima = User::updateOrCreate(
             ['email' => '2210511002@mahasiswa.upnvj.ac.id'],
             [
                 'name' => 'Bima Pratama',
@@ -124,7 +124,7 @@ class DatabaseSeeder extends Seeder
         Klaim::updateOrCreate(
             ['claim_code' => 'KLM-2024-018'],
             [
-                'user_id' => $student->id,
+                'user_id' => $bima->id,
                 'laporan_id' => $lapIphone->id,
                 'claim_date' => '2024-06-14 09:00:00',
                 'claimant_relation' => 'Pemilik langsung',

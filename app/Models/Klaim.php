@@ -18,6 +18,7 @@ class Klaim extends Model
         'claimant_relation',
         'contact_information',
         'ownership_proof',
+        'ownership_proof_files',
         'additional_notes',
         'claim_status',
         'verified_by',
@@ -30,6 +31,7 @@ class Klaim extends Model
         return [
             'claim_date' => 'datetime',
             'verification_date' => 'datetime',
+            'ownership_proof_files' => 'array',
         ];
     }
 

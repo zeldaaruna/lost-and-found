@@ -114,17 +114,32 @@ class ClaimController extends Controller
         }
 
         $validated = $request->validate([
-            'ownership_proof' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
+            'ownership_proof' => ['required_without:ownership_proof_files', 'nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
+            'ownership_proof_files' => ['required_without:ownership_proof', 'nullable', 'array', 'min:1'],
+            'ownership_proof_files.*' => ['file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
             'additional_notes' => ['required', 'string', 'max:2000'],
         ], [
-            'ownership_proof.required' => 'Bukti kepemilikan wajib diunggah.',
-            'ownership_proof.file' => 'Bukti kepemilikan harus berupa file yang valid.',
+            'ownership_proof.required_without' => 'Bukti kepemilikan wajib diunggah.',
+            'ownership_proof_files.required_without' => 'Bukti kepemilikan wajib diunggah.',
             'ownership_proof.mimes' => 'Format bukti kepemilikan harus JPG, PNG, atau PDF.',
+            'ownership_proof_files.*.mimes' => 'Format bukti kepemilikan harus JPG, PNG, atau PDF.',
             'ownership_proof.max' => 'Ukuran file bukti kepemilikan maksimal 5 MB.',
+            'ownership_proof_files.*.max' => 'Ukuran file bukti kepemilikan maksimal 5 MB.',
             'additional_notes.required' => 'Keterangan kepemilikan wajib diisi.',
         ]);
 
-        $proofPath = Storage::disk('public')->putFile('claims', $request->file('ownership_proof'));
+        $uploadedFiles = [];
+        if ($request->hasFile('ownership_proof_files')) {
+            $uploadedFiles = $request->file('ownership_proof_files');
+        } elseif ($request->hasFile('ownership_proof')) {
+            $uploadedFiles = [$request->file('ownership_proof')];
+        }
+
+        $storedPaths = [];
+        foreach ($uploadedFiles as $file) {
+            $storedPaths[] = '/storage/' . Storage::disk('public')->putFile('claims', $file);
+        }
+
         $nextNumber = str_pad((string) ((Klaim::max('id') ?? 0) + 1), 3, '0', STR_PAD_LEFT);
 
         Klaim::create([
@@ -134,7 +149,8 @@ class ClaimController extends Controller
             'claim_date' => now(),
             'claimant_relation' => 'Pemilik langsung',
             'contact_information' => auth()->user()?->email,
-            'ownership_proof' => '/storage/' . $proofPath,
+            'ownership_proof' => count($storedPaths) . ' lampiran bukti kepemilikan',
+            'ownership_proof_files' => $storedPaths,
             'additional_notes' => $validated['additional_notes'],
             'claim_status' => 'Menunggu verifikasi',
         ]);

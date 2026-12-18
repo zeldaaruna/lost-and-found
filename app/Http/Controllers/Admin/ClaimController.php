@@ -14,6 +14,7 @@ class ClaimController extends Controller
     public function index(Request $request): View
     {
         $allClaims = Klaim::with(['user', 'laporan.barang'])
+            ->whereHas('laporan', fn ($q) => $q->where('report_type', 'ditemukan'))
             ->latest('claim_date')
             ->get()
             ->map(fn (Klaim $klaim) => $this->mapKlaim($klaim));
@@ -111,15 +112,18 @@ class ClaimController extends Controller
             'item_description' => $barang->description,
             'item_image' => $barang->photo ?? 'https://via.placeholder.com/400?text=No+Image',
             'claimant_name' => $user->name,
-            'claimant_contact' => $klaim->contact_information ?? $user->email,
+            'claimant_contact' => $user->email,
             'claimant_relation' => $klaim->claimant_relation,
             'evidence_summary' => $klaim->ownership_proof ?? '—',
+            'evidence_files' => is_array($klaim->ownership_proof_files) ? $klaim->ownership_proof_files : [],
             'claim_description' => $klaim->additional_notes ?? '—',
             'status' => $klaim->claim_status,
             'status_bg' => $klaim->claim_status === 'Ditolak'
                 ? 'bg-red-100 text-red-700'
                 : 'bg-[#edf8c6] text-[#4d6f1f]',
-            'verification_notes' => $klaim->verification_notes,
+            'verification_notes' => $klaim->claim_status !== 'Menunggu verifikasi'
+                ? $klaim->verification_notes
+                : null,
         ];
     }
 }

@@ -66,7 +66,7 @@ class DatabaseSeeder extends Seeder
                 'location' => 'Kantin Bhineka',
                 'detail_location' => 'Kantin Bhineka Meja Tengah',
                 'photo' => 'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=800&q=80',
-                'item_status' => 'Selesai',
+                'item_status' => 'Mencari',
             ]
         );
 
@@ -117,7 +117,7 @@ class DatabaseSeeder extends Seeder
                 'report_type' => 'hilang',
                 'report_date' => '2024-06-10 12:30:00',
                 'contact_information' => $student->email,
-                'report_status' => 'Selesai',
+                'report_status' => 'Mencari',
             ]
         );
 
@@ -128,44 +128,11 @@ class DatabaseSeeder extends Seeder
                 'laporan_id' => $lapIphone->id,
                 'claim_date' => '2024-06-14 09:00:00',
                 'claimant_relation' => 'Pemilik langsung',
-                'contact_information' => $student->email,
-                'ownership_proof' => '1 lampiran (Screenshot IMEI & dus HP)',
+                'contact_information' => $bima->email,
+                'ownership_proof' => '1 lampiran (Data dummy demo: Screenshot IMEI & dus HP)',
+                'ownership_proof_files' => ['/storage/claims/dummy-iphone-proof.jpg'],
                 'additional_notes' => 'HP tersebut milik saya yang tertinggal setelah praktikum.',
                 'claim_status' => 'Menunggu verifikasi',
-            ]
-        );
-
-        Klaim::updateOrCreate(
-            ['claim_code' => 'KLM-2024-019'],
-            [
-                'user_id' => $student->id,
-                'laporan_id' => $lapJam->id,
-                'claim_date' => '2024-06-13 10:30:00',
-                'claimant_relation' => 'Pemilik langsung',
-                'contact_information' => $student->email,
-                'ownership_proof' => '2 lampiran (Foto nota pembelian & foto jam dipakai)',
-                'additional_notes' => 'Terdapat goresan kecil di bagian clasp pengaitnya.',
-                'claim_status' => 'Disetujui',
-                'verified_by' => $admin->id,
-                'verification_date' => '2024-06-13 16:00:00',
-                'verification_notes' => 'Bukti kepemilikan sesuai dengan deskripsi.',
-            ]
-        );
-
-        Klaim::updateOrCreate(
-            ['claim_code' => 'KLM-2024-020'],
-            [
-                'user_id' => $student->id,
-                'laporan_id' => $lapDompet->id,
-                'claim_date' => '2024-06-12 11:00:00',
-                'claimant_relation' => 'Pemilik langsung',
-                'contact_information' => $student->email,
-                'ownership_proof' => '1 lampiran (Foto KTM)',
-                'additional_notes' => 'Di dalam dompet terdapat KTM dan kartu e-money.',
-                'claim_status' => 'Ditolak',
-                'verified_by' => $admin->id,
-                'verification_date' => '2024-06-12 15:00:00',
-                'verification_notes' => 'Bukti kepemilikan tidak cukup memadai.',
             ]
         );
     }

@@ -66,10 +66,10 @@
             </div>
 
             <label
-                for="ownership_proof"
+                for="ownership_proof_files"
                 class="flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#c7dc8d] bg-[#f7fbe9] hover:bg-[#f1f8da] p-7 sm:p-10 text-center cursor-pointer transition"
             >
-                <img id="proof-preview" src="#" alt="Preview bukti kepemilikan" class="hidden max-h-48 rounded-lg object-contain mb-2">
+                <div id="proof-previews" class="hidden w-full grid-cols-2 sm:grid-cols-3 gap-3 mb-2"></div>
                 <div id="proof-placeholder" class="flex flex-col items-center gap-1.5">
                     <div class="w-10 h-10 rounded-full bg-white text-[#5c8127] flex items-center justify-center shadow-2xs">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -77,14 +77,15 @@
                         </svg>
                     </div>
                     <p class="text-xs sm:text-sm font-semibold text-slate-700">Klik untuk unggah foto</p>
-                    <p class="text-[11px] text-slate-400">JPG, PNG, PDF • maks 5 MB</p>
+                    <p class="text-[11px] text-slate-400">JPG, PNG, PDF • maks 5 MB (bisa lebih dari 1 file)</p>
                 </div>
                 <p id="proof-filename" class="hidden text-xs font-semibold text-[#5c8127]"></p>
                 <input
-                    id="ownership_proof"
-                    name="ownership_proof"
+                    id="ownership_proof_files"
+                    name="ownership_proof_files[]"
                     type="file"
                     accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+                    multiple
                     required
                     class="sr-only"
                 >
@@ -154,28 +155,39 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const proofInput = document.getElementById('ownership_proof');
-            const proofPreview = document.getElementById('proof-preview');
+            const proofInput = document.getElementById('ownership_proof_files');
+            const proofPreviews = document.getElementById('proof-previews');
             const proofPlaceholder = document.getElementById('proof-placeholder');
             const proofFilename = document.getElementById('proof-filename');
 
             proofInput?.addEventListener('change', (e) => {
-                const file = e.target.files?.[0];
-                if (!file) return;
+                const files = Array.from(e.target.files || []);
+                if (!files.length) return;
 
-                proofFilename.textContent = file.name;
+                proofFilename.textContent = files.length === 1 ? files[0].name : `${files.length} file dipilih`;
                 proofFilename.classList.remove('hidden');
 
-                if (file.type.startsWith('image/')) {
-                    const reader = new FileReader();
-                    reader.onload = (ev) => {
-                        proofPreview.src = ev.target.result;
-                        proofPreview.classList.remove('hidden');
-                        proofPlaceholder.classList.add('hidden');
-                    };
-                    reader.readAsDataURL(file);
+                proofPreviews.innerHTML = '';
+                const imageFiles = files.filter((f) => f.type.startsWith('image/'));
+
+                if (imageFiles.length > 0) {
+                    proofPreviews.classList.remove('hidden');
+                    proofPreviews.classList.add('grid');
+                    proofPlaceholder.classList.add('hidden');
+
+                    imageFiles.forEach((file) => {
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                            const img = document.createElement('img');
+                            img.src = ev.target.result;
+                            img.alt = file.name;
+                            img.className = 'w-full h-28 rounded-lg object-cover border border-slate-200 bg-white';
+                            proofPreviews.appendChild(img);
+                        };
+                        reader.readAsDataURL(file);
+                    });
                 } else {
-                    proofPreview.classList.add('hidden');
+                    proofPreviews.classList.add('hidden');
                     proofPlaceholder.classList.remove('hidden');
                 }
             });

@@ -82,10 +82,39 @@
                     <p class="text-xs text-slate-400">Hubungan</p>
                     <p class="font-semibold text-slate-900 mt-0.5">{{ $claim['claimant_relation'] }}</p>
                 </div>
-                <div>
-                    <p class="text-xs text-slate-400">Bukti Kepemilikan</p>
-                    <p class="font-semibold text-[#5c8127] mt-0.5">{{ $claim['evidence_summary'] }}</p>
-                </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 space-y-2">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Bukti Kepemilikan</h4>
+
+                @php
+                    $files = $claim['evidence_files'] ?? [];
+                @endphp
+
+                @if (empty($files))
+                    <p class="text-sm text-slate-500 italic">Bukti gambar belum tersedia</p>
+                @else
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        @foreach ($files as $filePath)
+                            @php
+                                $isImage = preg_match('/\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i', (string) $filePath);
+                            @endphp
+                            @if ($isImage)
+                                <a href="{{ $filePath }}" target="_blank" rel="noopener noreferrer" class="block">
+                                    <img
+                                        src="{{ $filePath }}"
+                                        alt="Bukti kepemilikan"
+                                        class="w-full h-44 object-cover rounded-xl border border-slate-200/80 bg-slate-100 hover:opacity-95 transition"
+                                    >
+                                </a>
+                            @else
+                                <a href="{{ $filePath }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#edf6dc] text-[#4d6f1f] text-xs font-semibold hover:bg-[#e2f0c8] transition">
+                                    <span>Lihat Lampiran Dokumen</span>
+                                </a>
+                            @endif
+                        @endforeach
+                    </div>
+                @endif
             </div>
 
             <div class="pt-2 border-t border-slate-100 space-y-1.5">

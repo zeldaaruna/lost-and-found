@@ -121,85 +121,103 @@
                 <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Keterangan Pengklaim</h4>
                 <p class="text-sm leading-relaxed text-slate-600">{{ $claim['claim_description'] }}</p>
             </div>
-
-            @if (! empty($claim['verification_notes']))
-                <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-1">
-                    <p class="text-xs font-semibold text-slate-700">Catatan Verifikasi Terakhir</p>
-                    <p class="text-xs text-slate-600">{{ $claim['verification_notes'] }}</p>
-                </div>
-            @endif
         </section>
     </div>
 
     {{-- Verification Decision Card --}}
     <section class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-                <h2 class="text-base font-bold text-slate-900">Keputusan verifikasi</h2>
-                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Keputusan akan dikirimkan kepada mahasiswa.</p>
+        @if ($claim['is_processed'])
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">Keputusan verifikasi</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                        {{ $claim['status'] === 'Disetujui'
+                            ? 'Klaim ini sudah disetujui oleh admin dan tidak dapat diverifikasi ulang.'
+                            : 'Klaim ini telah ditolak oleh admin dan tidak dapat diverifikasi ulang.' }}
+                    </p>
+                </div>
+                <span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-semibold {{ $claim['status_bg'] }} self-start sm:self-auto">
+                    {{ $claim['status'] }}
+                </span>
             </div>
 
-            <div class="flex flex-wrap items-center gap-3">
-                <button
-                    type="button"
-                    id="btn-open-reject"
-                    class="px-4 py-2.5 rounded-xl border border-red-300 text-red-600 hover:bg-red-50 text-sm font-semibold transition cursor-pointer"
-                >
-                    Tolak Klaim
-                </button>
+            @if (! empty($claim['verification_notes']))
+                <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-1">
+                    <p class="text-xs font-semibold text-slate-700">
+                        {{ $claim['status'] === 'Disetujui' ? 'Catatan Verifikasi' : 'Alasan Penolakan' }}
+                    </p>
+                    <p class="text-xs text-slate-600">{{ $claim['verification_notes'] }}</p>
+                </div>
+            @endif
+        @else
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">Keputusan verifikasi</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Keputusan akan dikirimkan kepada mahasiswa.</p>
+                </div>
 
-                <form method="POST" action="{{ route('admin.claims.verify', $claim['id']) }}">
-                    @csrf
-                    <input type="hidden" name="decision" value="approve">
+                <div class="flex flex-wrap items-center gap-3">
+                    <button
+                        type="button"
+                        id="btn-open-reject"
+                        class="px-4 py-2.5 rounded-xl border border-red-300 text-red-600 hover:bg-red-50 text-sm font-semibold transition cursor-pointer"
+                    >
+                        Tolak Klaim
+                    </button>
+
+                    <form method="POST" action="{{ route('admin.claims.verify', $claim['id']) }}">
+                        @csrf
+                        <input type="hidden" name="decision" value="approve">
+                        <button
+                            type="submit"
+                            class="px-5 py-2.5 rounded-xl bg-[#5c8127] hover:bg-[#4c6b1f] text-white text-sm font-semibold shadow-xs transition cursor-pointer"
+                        >
+                            Setujui Klaim
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            {{-- Rejection Reason Form (toggled when Tolak Klaim is clicked or on validation error) --}}
+            <form
+                id="reject-form"
+                method="POST"
+                action="{{ route('admin.claims.verify', $claim['id']) }}"
+                class="{{ $errors->has('verification_notes') ? '' : 'hidden' }} pt-4 border-t border-slate-100 space-y-3"
+            >
+                @csrf
+                <input type="hidden" name="decision" value="reject">
+                <div>
+                    <label for="verification_notes" class="block text-sm font-medium text-slate-700 mb-1.5">
+                        <span class="text-red-500">*</span> Alasan / Catatan Penolakan
+                    </label>
+                    <textarea
+                        id="verification_notes"
+                        name="verification_notes"
+                        rows="3"
+                        required
+                        placeholder="Jelaskan alasan penolakan klaim agar mahasiswa dapat memahami hasil verifikasi..."
+                        class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/15 transition"
+                    >{{ old('verification_notes') }}</textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-2">
+                    <button
+                        type="button"
+                        id="btn-cancel-reject"
+                        class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer"
+                    >
+                        Batal
+                    </button>
                     <button
                         type="submit"
-                        class="px-5 py-2.5 rounded-xl bg-[#5c8127] hover:bg-[#4c6b1f] text-white text-sm font-semibold shadow-xs transition cursor-pointer"
+                        class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition cursor-pointer"
                     >
-                        Setujui Klaim
+                        Konfirmasi Tolak Klaim
                     </button>
-                </form>
-            </div>
-        </div>
-
-        {{-- Rejection Reason Form (toggled when Tolak Klaim is clicked or on validation error) --}}
-        <form
-            id="reject-form"
-            method="POST"
-            action="{{ route('admin.claims.verify', $claim['id']) }}"
-            class="{{ $errors->has('verification_notes') ? '' : 'hidden' }} pt-4 border-t border-slate-100 space-y-3"
-        >
-            @csrf
-            <input type="hidden" name="decision" value="reject">
-            <div>
-                <label for="verification_notes" class="block text-sm font-medium text-slate-700 mb-1.5">
-                    <span class="text-red-500">*</span> Alasan / Catatan Penolakan
-                </label>
-                <textarea
-                    id="verification_notes"
-                    name="verification_notes"
-                    rows="3"
-                    required
-                    placeholder="Jelaskan alasan penolakan klaim agar mahasiswa dapat memahami hasil verifikasi..."
-                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/15 transition"
-                >{{ old('verification_notes') }}</textarea>
-            </div>
-
-            <div class="flex items-center justify-end gap-2">
-                <button
-                    type="button"
-                    id="btn-cancel-reject"
-                    class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer"
-                >
-                    Batal
-                </button>
-                <button
-                    type="submit"
-                    class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition cursor-pointer"
-                >
-                    Konfirmasi Tolak Klaim
-                </button>
-            </div>
-        </form>
+                </div>
+            </form>
+        @endif
     </section>
 
     <script>

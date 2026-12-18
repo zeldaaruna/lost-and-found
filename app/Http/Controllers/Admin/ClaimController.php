@@ -61,6 +61,12 @@ class ClaimController extends Controller
     {
         $klaim = Klaim::with('laporan.barang')->findOrFail($id);
 
+        if ($klaim->claim_status !== 'Menunggu verifikasi') {
+            return redirect()
+                ->route('admin.claims.show', $klaim->id)
+                ->withErrors(['decision' => 'Klaim ini sudah diputuskan dan tidak dapat diverifikasi ulang.']);
+        }
+
         $validated = $request->validate([
             'decision' => ['required', 'in:approve,reject'],
             'verification_notes' => ['required_if:decision,reject', 'nullable', 'string', 'max:500'],
@@ -118,6 +124,7 @@ class ClaimController extends Controller
             'evidence_files' => is_array($klaim->ownership_proof_files) ? $klaim->ownership_proof_files : [],
             'claim_description' => $klaim->additional_notes ?? '—',
             'status' => $klaim->claim_status,
+            'is_processed' => $klaim->claim_status !== 'Menunggu verifikasi',
             'status_bg' => $klaim->claim_status === 'Ditolak'
                 ? 'bg-red-100 text-red-700'
                 : 'bg-[#edf8c6] text-[#4d6f1f]',

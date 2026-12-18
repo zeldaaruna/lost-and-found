@@ -39,7 +39,7 @@ test('owner-driven return flow satisfies all 10 business rules', function (): vo
         'additional_notes' => 'Ditemukan di meja perpustakaan',
     ])->assertRedirect(route('student.items.show', ['type' => 'hilang', 'id' => $barang->id]));
 
-    $pgm1 = Pengembalian::firstOrFail();
+    $pgm1 = Pengembalian::latest('id')->firstOrFail();
 
     // 3. Owner can view detail, photo, finder identity, and notes
     $this->actingAs($owner)

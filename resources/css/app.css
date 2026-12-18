@@ -9,6 +9,10 @@
 }
 
 @layer base {
+    html {
+        background-color: #ffffff;
+    }
+
     select {
         appearance: none;
         -webkit-appearance: none;

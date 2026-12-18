@@ -141,7 +141,7 @@
     {{-- Main Content --}}
     <div class="flex-1 min-w-0 flex flex-col lg:pl-64">
         {{-- Topbar --}}
-        <header class="sticky top-0 z-20 h-16 bg-white border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        <header class="sticky top-0 z-20 h-16 bg-white border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3 flex-1 max-w-xl">
                 <button
                     type="button"
@@ -178,7 +178,7 @@
         </header>
 
         {{-- Page Body --}}
-        <main class="flex-1 px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 max-w-6xl w-full mx-auto">
+        <main class="flex-1 px-4 sm:px-6 py-6 space-y-6 w-full">
             {{-- Hero Banner --}}
             <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#6f9433] to-[#567a21] text-white p-6 sm:p-8 shadow-sm">
                 <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full border-[18px] border-white/10 pointer-events-none"></div>

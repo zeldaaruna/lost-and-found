@@ -83,35 +83,37 @@
     {{-- Main Content --}}
     <div class="flex-1 min-w-0 flex flex-col lg:pl-64">
         {{-- Topbar --}}
-        <header class="sticky top-0 z-20 min-h-16 bg-white border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3 flex-1 min-w-0">
-                <button
-                    type="button"
-                    id="open-sidebar"
-                    class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer shrink-0"
-                    aria-label="Buka menu"
-                >
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-                    </svg>
-                </button>
+        <header class="sticky top-0 z-20 min-h-16 bg-white border-b border-slate-200/80 py-3">
+            <div class="w-full px-4 sm:px-6 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <button
+                        type="button"
+                        id="open-sidebar"
+                        class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer shrink-0"
+                        aria-label="Buka menu"
+                    >
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
 
-                @yield('topbar-left')
-            </div>
-
-            <div class="flex items-center gap-3 shrink-0">
-                <div class="w-9 h-9 rounded-full bg-[#e8f2d6] text-[#4d6f1f] font-bold text-xs flex items-center justify-center">
-                    {{ $initials ?: 'AD' }}
+                    @yield('topbar-left')
                 </div>
-                <div class="hidden sm:block text-left leading-tight">
-                    <p class="text-sm font-semibold text-slate-900">{{ $displayName }}</p>
-                    <p class="text-xs text-slate-500">Admin</p>
+
+                <div class="flex items-center gap-3 shrink-0">
+                    <div class="w-9 h-9 rounded-full bg-[#e8f2d6] text-[#4d6f1f] font-bold text-xs flex items-center justify-center">
+                        {{ $initials ?: 'AD' }}
+                    </div>
+                    <div class="hidden sm:block text-left leading-tight">
+                        <p class="text-sm font-semibold text-slate-900">{{ $displayName }}</p>
+                        <p class="text-xs text-slate-500">Admin</p>
+                    </div>
                 </div>
             </div>
         </header>
 
         {{-- Page Body --}}
-        <main class="flex-1 px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 max-w-6xl w-full mx-auto">
+        <main class="flex-1 px-4 sm:px-6 py-6 space-y-6 w-full">
             @yield('content')
         </main>
     </div>

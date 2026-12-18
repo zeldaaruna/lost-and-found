@@ -21,7 +21,7 @@
         <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 flex items-center gap-4 shadow-2xs">
             <div class="w-11 h-11 rounded-xl bg-[#edf6dc] text-[#5c8127] flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
             </div>
             <div>
@@ -45,7 +45,7 @@
         <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 flex items-center gap-4 shadow-2xs">
             <div class="w-11 h-11 rounded-xl bg-[#edf6dc] text-[#5c8127] flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
             </div>
             <div>
@@ -62,9 +62,9 @@
             <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Semua klaim yang pernah Anda ajukan</p>
         </div>
 
-        {{-- Search & Status Filter --}}
-        <form method="GET" action="{{ route('student.claims.index') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-            <div class="relative sm:col-span-9">
+        {{-- Search & Filters --}}
+        <form method="GET" action="{{ route('student.claims.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+            <div class="relative sm:col-span-2 lg:col-span-6">
                 <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
                 </svg>
@@ -77,7 +77,21 @@
                 >
             </div>
 
-            <div class="sm:col-span-3">
+            <div class="lg:col-span-3">
+                <select
+                    name="category"
+                    onchange="this.form.submit()"
+                    aria-label="Filter Kategori"
+                    class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 text-sm text-slate-700 focus:bg-white focus:border-[#63882b] focus:outline-none focus:ring-2 focus:ring-[#63882b]/15 transition"
+                >
+                    <option value="">Kategori</option>
+                    @foreach ($categories as $category)
+                        <option value="{{ $category }}" @selected($filters['category'] === $category)>{{ $category }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="lg:col-span-3">
                 <select
                     name="status"
                     onchange="this.form.submit()"

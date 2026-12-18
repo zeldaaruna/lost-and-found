@@ -29,6 +29,7 @@ class ClaimController extends Controller
                     'item_id' => $barang->id,
                     'item_type' => $barang->item_type,
                     'name' => $barang->item_name,
+                    'category' => $barang->category,
                     'claim_date' => $klaim->claim_date->format('d M Y'),
                     'status' => $klaim->claim_status,
                     'status_bg' => $klaim->claim_status === 'Ditolak'
@@ -46,6 +47,7 @@ class ClaimController extends Controller
         ];
 
         $search = trim((string) $request->query('q', ''));
+        $category = trim((string) $request->query('category', ''));
         $status = trim((string) $request->query('status', ''));
 
         $claims = $myClaims
@@ -54,15 +56,18 @@ class ClaimController extends Controller
                     || str_contains(mb_strtolower($row['claim_code']), mb_strtolower($search))
                     || str_contains(mb_strtolower($row['verification_notes']), mb_strtolower($search))
             ))
+            ->when($category !== '', fn ($col) => $col->where('category', $category))
             ->when($status !== '', fn ($col) => $col->where('status', $status))
             ->values();
 
         return view('student.claims.index', [
             'claims' => $claims,
             'stats' => $stats,
+            'categories' => $myClaims->pluck('category')->unique()->values(),
             'statuses' => $myClaims->pluck('status')->unique()->values(),
             'filters' => [
                 'q' => $search,
+                'category' => $category,
                 'status' => $status,
             ],
         ]);

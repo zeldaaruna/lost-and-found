@@ -103,7 +103,7 @@
 
     {{-- Owner Decision Card --}}
     @if ($canDecide)
-        <section class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
+        <section class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs flex flex-col justify-center gap-4">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                     <h2 class="text-base font-bold text-slate-900">Keputusan Pemilik Barang</h2>

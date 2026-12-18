@@ -125,7 +125,7 @@
     </div>
 
     {{-- Verification Decision Card --}}
-    <section class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
+    <section class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs flex flex-col justify-center gap-4">
         @if ($claim['is_processed'])
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>

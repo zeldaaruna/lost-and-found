@@ -54,7 +54,7 @@ class DemoScenarioSeeder extends Seeder
                 'item_date' => '2026-12-16 13:00:00',
                 'location' => 'Gedung FIK',
                 'detail_location' => 'Gedung FIK Ruang 204',
-                'photo' => '/storage/barangs/dummy-tumbler-lost.jpg',
+                'photo' => 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=800&q=80',
                 'item_status' => 'Diamankan',
             ]
         );

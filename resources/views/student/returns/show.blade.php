@@ -31,27 +31,30 @@
         </div>
     @endif
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
-        {{-- Left: Foto Barang Temuan --}}
-        <section class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-3">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+        {{-- Left: Foto Utama Barang Hilang --}}
+        <section class="h-full bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs flex flex-col gap-3">
             <div class="flex items-center justify-between gap-2">
-                <h2 class="text-base font-bold text-slate-900">Foto Barang yang Ditemukan</h2>
+                <h2 class="text-base font-bold text-slate-900">Foto Barang Hilang</h2>
                 <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold {{ $pengembalian->return_status === 'Ditolak' ? 'bg-red-100 text-red-700' : 'bg-[#edf8c6] text-[#4d6f1f]' }}">
                     {{ $pengembalian->return_status }}
                 </span>
             </div>
 
-            <a href="{{ $pengembalian->found_photo }}" target="_blank" rel="noopener noreferrer" class="block">
+            @php
+                $reportPhoto = $pengembalian->laporan->barang->photo ?? $pengembalian->found_photo;
+            @endphp
+            <a href="{{ $reportPhoto }}" target="_blank" rel="noopener noreferrer" class="relative block flex-1 min-h-64 overflow-hidden rounded-xl border border-slate-200/80 bg-slate-100">
                 <img
-                    src="{{ $pengembalian->found_photo }}"
-                    alt="Foto barang ditemukan"
-                    class="w-full max-h-80 object-cover rounded-xl border border-slate-200/80 bg-slate-100"
+                    src="{{ $reportPhoto }}"
+                    alt="{{ $pengembalian->laporan->barang->item_name }}"
+                    class="w-full h-64 lg:h-full lg:absolute lg:inset-0 object-cover"
                 >
             </a>
         </section>
 
         {{-- Right: Identitas Penemu & Keterangan --}}
-        <section class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
+        <section class="h-full bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs flex flex-col gap-4">
             <h2 class="text-base font-bold text-slate-900">Informasi Penemu &amp; Keterangan</h2>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
@@ -71,6 +74,17 @@
                     <p class="text-xs text-slate-400">Kontak Penemu</p>
                     <p class="font-semibold text-slate-900 mt-0.5 break-all">{{ $pengembalian->contact_information ?? $pengembalian->user->email }}</p>
                 </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 space-y-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Foto Bukti Pengembalian</h3>
+                <a href="{{ $pengembalian->found_photo }}" target="_blank" rel="noopener noreferrer" class="block">
+                    <img
+                        src="{{ $pengembalian->found_photo }}"
+                        alt="Foto bukti pengembalian"
+                        class="w-full max-h-56 object-cover rounded-xl border border-slate-200/80 bg-slate-100 hover:opacity-95 transition"
+                    >
+                </a>
             </div>
 
             <div class="pt-3 border-t border-slate-100 space-y-1.5">

@@ -155,7 +155,7 @@
                                 </td>
                                 <td class="py-3.5 px-4 text-right whitespace-nowrap">
                                     <div class="inline-flex items-center justify-end gap-3">
-                                        @if ($report['type'] === 'hilang' && $report['status'] === 'Mencari')
+                                        @if ($report['type'] === 'hilang')
                                             <a
                                                 href="{{ route('student.reports.returns', $report['laporan_id']) }}"
                                                 class="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#edf6dc] text-[#4d6f1f] hover:bg-[#e2f0c8] text-xs font-semibold transition"

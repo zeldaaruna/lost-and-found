@@ -18,7 +18,7 @@ class ReportController extends Controller
         $userId = (int) auth()->id();
 
         $myReports = Laporan::with('barang')
-            ->withCount(['pengembalians' => fn ($q) => $q->where('return_status', 'Menunggu verifikasi')])
+            ->withCount('pengembalians')
             ->where('user_id', $userId)
             ->latest('report_date')
             ->get()

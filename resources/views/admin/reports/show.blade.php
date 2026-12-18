@@ -41,9 +41,9 @@
     @endif
 
     {{-- Main Grid --}}
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {{-- Left: Informasi Barang --}}
-        <section class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-5">
+        <section class="lg:col-span-6 h-full bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs flex flex-col gap-5">
             <h2 class="text-base sm:text-lg font-bold text-slate-900">Informasi Barang</h2>
 
             <div class="flex items-start gap-4">
@@ -79,7 +79,7 @@
         </section>
 
         {{-- Right: Informasi Laporan & Status Laporan --}}
-        <div class="lg:col-span-6 space-y-5">
+        <div class="lg:col-span-6 flex flex-col gap-5 h-full">
             {{-- Informasi Laporan --}}
             <section class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
                 <h2 class="text-base sm:text-lg font-bold text-slate-900">Informasi Laporan</h2>
@@ -188,6 +188,58 @@
             </section>
         </div>
     </div>
+
+    {{-- Monitoring Pengajuan Pengembalian (Khusus Barang Hilang) --}}
+    @if ($isLost)
+        <section class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900">Informasi Pengajuan Pengembalian</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Daftar pengajuan pengembalian barang yang masuk dari mahasiswa (khusus monitoring).</p>
+                </div>
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#edf8c6] text-[#4d6f1f] self-start sm:self-auto">
+                    {{ $laporan->pengembalians->count() }} Pengajuan
+                </span>
+            </div>
+
+            @if ($laporan->pengembalians->isEmpty())
+                <div class="rounded-xl border border-dashed border-slate-200 p-6 text-center">
+                    <p class="text-sm text-slate-500">Belum ada pengajuan pengembalian barang</p>
+                </div>
+            @else
+                <div class="space-y-4">
+                    @foreach ($laporan->pengembalians as $pgm)
+                        <article class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 sm:p-5 flex flex-col md:flex-row gap-4 items-start">
+                            <a href="{{ $pgm->found_photo }}" target="_blank" rel="noopener noreferrer" class="shrink-0">
+                                <img
+                                    src="{{ $pgm->found_photo }}"
+                                    alt="Foto bukti pengembalian"
+                                    class="w-28 h-28 rounded-xl object-cover border border-slate-200 bg-white hover:opacity-95 transition"
+                                >
+                            </a>
+
+                            <div class="flex-1 min-w-0 space-y-2 w-full">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <p class="text-sm font-bold text-slate-900">{{ $pgm->user->name }}</p>
+                                        <p class="text-xs text-slate-500">{{ $pgm->return_code }} • {{ $pgm->return_date->format('d M Y H:i') }}</p>
+                                    </div>
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold {{ $pgm->return_status === 'Ditolak' ? 'bg-red-100 text-red-700' : 'bg-[#edf8c6] text-[#4d6f1f]' }}">
+                                        {{ $pgm->return_status }}
+                                    </span>
+                                </div>
+
+                                <div class="pt-1">
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Keterangan Penemu</p>
+                                    <p class="text-sm text-slate-600 mt-0.5 leading-relaxed">{{ $pgm->additional_notes }}</p>
+                                </div>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            @endif
+        </section>
+    @endif
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {

@@ -54,7 +54,7 @@ class DemoScenarioSeeder extends Seeder
                 'item_date' => '2026-12-16 13:00:00',
                 'location' => 'Gedung FIK',
                 'detail_location' => 'Gedung FIK Ruang 204',
-                'photo' => 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=800&q=80',
+                'photo' => '/storage/barangs/dummy-tumbler-lost.jpg',
                 'item_status' => 'Diamankan',
             ]
         );
@@ -76,7 +76,7 @@ class DemoScenarioSeeder extends Seeder
                 'laporan_id' => $lapTumbler->id,
                 'return_date' => '2026-12-16 15:30:00',
                 'contact_information' => $bima->email,
-                'found_photo' => 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=800&q=80',
+                'found_photo' => '/storage/returns/dummy-tumbler-found.jpg',
                 'additional_notes' => 'Ditemukan di meja baris depan Ruang 204 Gedung FIK setelah kelas siang.',
                 'return_status' => 'Menunggu verifikasi',
             ]
@@ -114,7 +114,7 @@ class DemoScenarioSeeder extends Seeder
                 'laporan_id' => $lapTas->id,
                 'return_date' => '2026-12-14 14:00:00',
                 'contact_information' => $bima->email,
-                'found_photo' => 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80',
+                'found_photo' => '/storage/returns/dummy-tas-found.jpg',
                 'additional_notes' => 'Tas ditemukan di kursi Kantin Bhineka, isi lengkap dan sudah diserahkan.',
                 'return_status' => 'Disetujui',
                 'verified_by' => $putri->id,

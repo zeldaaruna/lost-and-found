@@ -66,7 +66,11 @@ class ReportController extends Controller
 
     public function show(int $id): View
     {
-        $laporan = Laporan::with(['user', 'barang'])->findOrFail($id);
+        $laporan = Laporan::with([
+            'user',
+            'barang',
+            'pengembalians' => fn ($q) => $q->with('user')->latest('return_date'),
+        ])->findOrFail($id);
 
         return view('admin.reports.show', [
             'laporan' => $laporan,

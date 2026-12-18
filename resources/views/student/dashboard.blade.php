@@ -18,6 +18,16 @@
         ->map(fn (string $part) => mb_strtoupper(mb_substr($part, 0, 1)))
         ->implode('');
 
+    $activeReportsCount = $user ? $user->laporans()->where('report_status', '!=', 'Selesai')->count() : 0;
+    $claimsCount = $user ? $user->klaims()->count() : 0;
+    $pendingClaimsCount = $user ? $user->klaims()->where('claim_status', 'Menunggu verifikasi')->count() : 0;
+    $returnedItemsCount = $user
+        ? \App\Models\Pengembalian::where('return_status', 'Disetujui')
+            ->whereHas('laporan', fn ($q) => $q->where('user_id', $user->id))
+            ->count()
+        : 0;
+    $completedReportsCount = $user ? $user->laporans()->where('report_status', 'Selesai')->count() : 0;
+
     $recentItems = [
         [
             'id' => 1,
@@ -220,8 +230,8 @@
                     </div>
                     <div>
                         <p class="text-xs font-medium text-slate-500">Laporan Aktif</p>
-                        <p class="text-2xl font-bold text-slate-900 leading-tight">2</p>
-                        <p class="text-xs text-slate-400 mt-0.5">1 diperbarui hari ini</p>
+                        <p class="text-2xl font-bold text-slate-900 leading-tight">{{ $activeReportsCount }}</p>
+                        <p class="text-xs text-slate-400 mt-0.5">Belum selesai</p>
                     </div>
                 </div>
 
@@ -233,8 +243,8 @@
                     </div>
                     <div>
                         <p class="text-xs font-medium text-slate-500">Klaim Diajukan</p>
-                        <p class="text-2xl font-bold text-slate-900 leading-tight">2</p>
-                        <p class="text-xs text-slate-400 mt-0.5">2 Menunggu diverifikasi</p>
+                        <p class="text-2xl font-bold text-slate-900 leading-tight">{{ $claimsCount }}</p>
+                        <p class="text-xs text-slate-400 mt-0.5">{{ $pendingClaimsCount }} Menunggu diverifikasi</p>
                     </div>
                 </div>
 
@@ -246,21 +256,21 @@
                     </div>
                     <div>
                         <p class="text-xs font-medium text-slate-500">Barang Kembali</p>
-                        <p class="text-2xl font-bold text-slate-900 leading-tight">2</p>
-                        <p class="text-xs text-slate-400 mt-0.5">Bulan Ini</p>
+                        <p class="text-2xl font-bold text-slate-900 leading-tight">{{ $returnedItemsCount }}</p>
+                        <p class="text-xs text-slate-400 mt-0.5">Pengembalian disetujui</p>
                     </div>
                 </div>
 
                 <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 flex items-center gap-4 shadow-2xs">
                     <div class="w-11 h-11 rounded-xl bg-[#edf6dc] text-[#5c8127] flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                     </div>
                     <div>
-                        <p class="text-xs font-medium text-slate-500">Notifikasi</p>
-                        <p class="text-2xl font-bold text-slate-900 leading-tight">2</p>
-                        <p class="text-xs text-slate-400 mt-0.5">Pembaruan terbaru</p>
+                        <p class="text-xs font-medium text-slate-500">Laporan Selesai</p>
+                        <p class="text-2xl font-bold text-slate-900 leading-tight">{{ $completedReportsCount }}</p>
+                        <p class="text-xs text-slate-400 mt-0.5">Telah diselesaikan</p>
                     </div>
                 </div>
             </section>

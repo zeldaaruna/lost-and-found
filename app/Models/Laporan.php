@@ -43,4 +43,9 @@ class Laporan extends Model
     {
         return $this->hasMany(Klaim::class);
     }
+
+    public function pengembalians(): HasMany
+    {
+        return $this->hasMany(Pengembalian::class);
+    }
 }

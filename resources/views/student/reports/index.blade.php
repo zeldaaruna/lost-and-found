@@ -154,12 +154,22 @@
                                     </span>
                                 </td>
                                 <td class="py-3.5 px-4 text-right whitespace-nowrap">
-                                    <a
-                                        href="{{ route('student.items.show', ['type' => $report['type'], 'id' => $report['id']]) }}"
-                                        class="text-xs font-semibold text-[#5c8127] hover:text-[#44611b] hover:underline"
-                                    >
-                                        Lihat detail
-                                    </a>
+                                    <div class="inline-flex items-center justify-end gap-3">
+                                        @if ($report['type'] === 'hilang' && $report['status'] === 'Mencari')
+                                            <a
+                                                href="{{ route('student.reports.returns', $report['laporan_id']) }}"
+                                                class="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#edf6dc] text-[#4d6f1f] hover:bg-[#e2f0c8] text-xs font-semibold transition"
+                                            >
+                                                Pengajuan Masuk ({{ $report['pengembalians_count'] }})
+                                            </a>
+                                        @endif
+                                        <a
+                                            href="{{ route('student.items.show', ['type' => $report['type'], 'id' => $report['id']]) }}"
+                                            class="text-xs font-semibold text-[#5c8127] hover:text-[#44611b] hover:underline"
+                                        >
+                                            Lihat detail
+                                        </a>
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach

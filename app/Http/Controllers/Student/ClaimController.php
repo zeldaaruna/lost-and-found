@@ -136,58 +136,6 @@ class ClaimController extends Controller
             ->with('status_message', 'Klaim barang berhasil dikirim dan sedang menunggu verifikasi admin.');
     }
 
-    public function createReturn(int $id): View
-    {
-        $barang = Barang::with('laporans')->where('item_type', 'hilang')->findOrFail($id);
-        $laporan = $barang->laporans->first();
-
-        abort_if(! $laporan, 404);
-
-        return view('student.returns.create', [
-            'barang' => $barang,
-            'laporan' => $laporan,
-            'submitDate' => now(),
-        ]);
-    }
-
-    public function storeReturn(Request $request, int $id): RedirectResponse
-    {
-        $barang = Barang::with('laporans')->where('item_type', 'hilang')->findOrFail($id);
-        $laporan = $barang->laporans->first();
-
-        abort_if(! $laporan, 404);
-
-        $validated = $request->validate([
-            'ownership_proof' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
-            'additional_notes' => ['required', 'string', 'max:2000'],
-        ], [
-            'ownership_proof.required' => 'Foto bukti barang wajib diunggah.',
-            'ownership_proof.image' => 'Bukti barang harus berupa gambar.',
-            'ownership_proof.mimes' => 'Format foto bukti barang harus JPG atau PNG.',
-            'ownership_proof.max' => 'Ukuran foto bukti barang maksimal 5 MB.',
-            'additional_notes.required' => 'Keterangan penemuan wajib diisi.',
-        ]);
-
-        $proofPath = Storage::disk('public')->putFile('returns', $request->file('ownership_proof'));
-        $nextNumber = str_pad((string) ((Klaim::max('id') ?? 0) + 1), 3, '0', STR_PAD_LEFT);
-
-        Klaim::create([
-            'claim_code' => 'KLM-' . now()->format('Y') . '-' . $nextNumber,
-            'user_id' => auth()->id(),
-            'laporan_id' => $laporan->id,
-            'claim_date' => now(),
-            'claimant_relation' => 'Penemu barang',
-            'contact_information' => auth()->user()?->email,
-            'ownership_proof' => '/storage/' . $proofPath,
-            'additional_notes' => $validated['additional_notes'],
-            'claim_status' => 'Menunggu verifikasi',
-        ]);
-
-        return redirect()
-            ->route('student.claims.index')
-            ->with('status_message', 'Pengajuan pengembalian barang berhasil dikirim dan sedang menunggu verifikasi admin.');
-    }
-
     private function activeClaimStatus(Barang $barang): ?string
     {
         $statuses = $barang->laporans

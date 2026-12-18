@@ -22,6 +22,15 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        User::updateOrCreate(
+            ['email' => '2210511002@mahasiswa.upnvj.ac.id'],
+            [
+                'name' => 'Bima Pratama',
+                'password' => Hash::make('password123'),
+                'role' => 'mahasiswa',
+            ]
+        );
+
         $admin = User::updateOrCreate(
             ['email' => 'admin@upnvj.ac.id'],
             [

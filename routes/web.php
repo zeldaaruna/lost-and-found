@@ -8,6 +8,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Student\ClaimController as StudentClaimController;
 use App\Http\Controllers\Student\ItemController as StudentItemController;
 use App\Http\Controllers\Student\ReportController as StudentReportController;
+use App\Http\Controllers\Student\ReturnController as StudentReturnController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('login'));
@@ -30,9 +31,14 @@ Route::middleware(['auth', 'role:mahasiswa'])->prefix('student')->name('student.
         ->name('items.show');
     Route::get('/barang/ditemukan/{id}/klaim', [StudentClaimController::class, 'create'])->name('claims.create');
     Route::post('/barang/ditemukan/{id}/klaim', [StudentClaimController::class, 'store'])->name('claims.store');
-    Route::get('/barang/hilang/{id}/pengembalian', [StudentClaimController::class, 'createReturn'])->name('returns.create');
-    Route::post('/barang/hilang/{id}/pengembalian', [StudentClaimController::class, 'storeReturn'])->name('returns.store');
+    Route::get('/pengembalian-saya', [StudentReturnController::class, 'myReturns'])->name('returns.index');
+    Route::get('/notifikasi', [StudentReturnController::class, 'notifications'])->name('notifications.index');
+    Route::get('/pengembalian/{id}', [StudentReturnController::class, 'show'])->name('returns.show');
+    Route::post('/pengembalian/{id}/keputusan', [StudentReturnController::class, 'decide'])->name('returns.decide');
+    Route::get('/barang/hilang/{id}/pengembalian', [StudentReturnController::class, 'create'])->name('returns.create');
+    Route::post('/barang/hilang/{id}/pengembalian', [StudentReturnController::class, 'store'])->name('returns.store');
     Route::get('/laporan-saya', [StudentReportController::class, 'index'])->name('reports.index');
+    Route::get('/laporan-saya/{laporanId}/pengajuan-masuk', [StudentReturnController::class, 'incoming'])->name('reports.returns');
     Route::get('/lapor-barang', [StudentReportController::class, 'create'])->name('reports.create');
     Route::post('/lapor-barang', [StudentReportController::class, 'store'])->name('reports.store');
     Route::get('/klaim-saya', [StudentClaimController::class, 'index'])->name('claims.index');

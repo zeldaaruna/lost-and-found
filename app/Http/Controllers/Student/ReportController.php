@@ -18,6 +18,7 @@ class ReportController extends Controller
         $userId = (int) auth()->id();
 
         $myReports = Laporan::with('barang')
+            ->withCount(['pengembalians' => fn ($q) => $q->where('return_status', 'Menunggu verifikasi')])
             ->where('user_id', $userId)
             ->latest('report_date')
             ->get()
@@ -26,6 +27,7 @@ class ReportController extends Controller
 
                 return [
                     'id' => $barang->id,
+                    'laporan_id' => $laporan->id,
                     'report_code' => $laporan->report_code,
                     'name' => $barang->item_name,
                     'category' => $barang->category,
@@ -36,6 +38,7 @@ class ReportController extends Controller
                     'status' => $laporan->report_status,
                     'status_bg' => 'bg-[#edf8c6] text-[#4d6f1f]',
                     'image' => $barang->photo ?? 'https://via.placeholder.com/200?text=No+Image',
+                    'pengembalians_count' => $laporan->pengembalians_count,
                 ];
             });
 

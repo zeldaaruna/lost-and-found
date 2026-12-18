@@ -34,26 +34,42 @@
     <form method="POST" action="{{ route('student.claims.store', $barang->id) }}" enctype="multipart/form-data" class="space-y-5">
         @csrf
 
-        {{-- Informasi Klaim Card --}}
+        {{-- Informasi Barang Ditemukan Card --}}
         <section class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
-            <h2 class="text-base font-bold text-slate-900">Informasi Klaim</h2>
+            <h2 class="text-base font-bold text-slate-900">Informasi Barang Ditemukan</h2>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl bg-slate-50 border border-slate-200/70 p-4 text-sm">
-                <div>
-                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">ID Laporan</p>
-                    <p class="font-bold text-slate-900 mt-0.5">{{ $laporan->report_code }}</p>
-                </div>
-                <div>
-                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Pemohon</p>
-                    <p class="font-bold text-slate-900 mt-0.5">{{ auth()->user()?->name }} (akun aktif)</p>
-                </div>
-                <div>
-                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Tanggal Klaim</p>
-                    <p class="font-bold text-slate-900 mt-0.5">{{ $claimDate->format('d F Y') }}</p>
-                </div>
-                <div>
-                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Status Awal</p>
-                    <p class="font-bold text-[#5c8127] mt-0.5">Menunggu verifikasi</p>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 rounded-xl bg-slate-50 border border-slate-200/70 p-4">
+                @if (! empty($barang->photo))
+                    <img
+                        src="{{ $barang->photo }}"
+                        alt="{{ $barang->item_name }}"
+                        class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl object-cover bg-slate-200 shrink-0"
+                    >
+                @else
+                    <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl bg-slate-200/80 text-slate-400 flex items-center justify-center shrink-0">
+                        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                @endif
+
+                <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                    <div>
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">ID Laporan</p>
+                        <p class="font-bold text-slate-900 mt-0.5">{{ $laporan->report_code }}</p>
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Nama Barang</p>
+                        <p class="font-bold text-slate-900 mt-0.5">{{ $barang->item_name }}</p>
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Tanggal Barang Ditemukan</p>
+                        <p class="font-bold text-slate-900 mt-0.5">{{ $laporan->report_date->locale('id')->translatedFormat('d F Y') }}</p>
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Status Barang</p>
+                        <p class="font-bold text-[#5c8127] mt-0.5">{{ $laporan->report_status }}</p>
+                    </div>
                 </div>
             </div>
         </section>
@@ -125,11 +141,15 @@
                     <span class="font-semibold text-slate-900 text-right">{{ $laporan->report_code }}</span>
                 </div>
                 <div class="py-2 flex items-center justify-between gap-4">
-                    <span class="text-slate-400">Tanggal klaim</span>
-                    <span class="font-semibold text-slate-900 text-right">{{ $claimDate->format('d F Y') }}</span>
+                    <span class="text-slate-400">Pemohon</span>
+                    <span class="font-semibold text-slate-900 text-right">{{ auth()->user()?->name }}</span>
                 </div>
                 <div class="py-2 flex items-center justify-between gap-4">
-                    <span class="text-slate-400">Status</span>
+                    <span class="text-slate-400">Tanggal Klaim</span>
+                    <span class="font-semibold text-slate-900 text-right">{{ $claimDate->locale('id')->translatedFormat('d F Y') }}</span>
+                </div>
+                <div class="py-2 flex items-center justify-between gap-4">
+                    <span class="text-slate-400">Status Pengajuan</span>
                     <span class="font-semibold text-[#5c8127] text-right">Menunggu verifikasi</span>
                 </div>
             </div>

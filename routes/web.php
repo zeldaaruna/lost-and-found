@@ -30,6 +30,8 @@ Route::middleware(['auth', 'role:mahasiswa'])->prefix('student')->name('student.
         ->name('items.show');
     Route::get('/barang/ditemukan/{id}/klaim', [StudentClaimController::class, 'create'])->name('claims.create');
     Route::post('/barang/ditemukan/{id}/klaim', [StudentClaimController::class, 'store'])->name('claims.store');
+    Route::get('/barang/hilang/{id}/pengembalian', [StudentClaimController::class, 'createReturn'])->name('returns.create');
+    Route::post('/barang/hilang/{id}/pengembalian', [StudentClaimController::class, 'storeReturn'])->name('returns.store');
     Route::get('/laporan-saya', [StudentReportController::class, 'index'])->name('reports.index');
     Route::get('/lapor-barang', [StudentReportController::class, 'create'])->name('reports.create');
     Route::post('/lapor-barang', [StudentReportController::class, 'store'])->name('reports.store');

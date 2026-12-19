@@ -49,6 +49,7 @@ class ReportController extends Controller
         ];
 
         $search = trim((string) $request->query('q', ''));
+        $type = trim((string) $request->query('type', ''));
         $category = trim((string) $request->query('category', ''));
         $status = trim((string) $request->query('status', ''));
 
@@ -58,17 +59,32 @@ class ReportController extends Controller
                     || str_contains(mb_strtolower($row['report_code']), mb_strtolower($search))
                     || str_contains(mb_strtolower($row['location']), mb_strtolower($search))
             ))
+            ->when($type !== '', fn ($col) => $col->where('type', $type))
             ->when($category !== '', fn ($col) => $col->where('category', $category))
             ->when($status !== '', fn ($col) => $col->where('status', $status))
+            ->values();
+
+        $categoryOrder = [
+            'Aksesori' => 1,
+            'Aksesoris' => 1,
+            'Elektronik' => 2,
+            'Tas & Dompet' => 3,
+            'Lainnya' => 4,
+        ];
+
+        $categories = $myReports->pluck('category')
+            ->unique()
+            ->sortBy(fn (string $cat) => $categoryOrder[$cat] ?? 99)
             ->values();
 
         return view('student.reports.index', [
             'reports' => $reports,
             'stats' => $stats,
-            'categories' => $myReports->pluck('category')->unique()->values(),
+            'categories' => $categories,
             'statuses' => $myReports->pluck('status')->unique()->values(),
             'filters' => [
                 'q' => $search,
+                'type' => $type,
                 'category' => $category,
                 'status' => $status,
             ],

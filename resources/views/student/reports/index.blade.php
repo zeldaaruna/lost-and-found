@@ -77,7 +77,20 @@
                 >
             </div>
 
-            <div class="lg:col-span-3">
+            <div class="lg:col-span-2">
+                <select
+                    name="type"
+                    onchange="this.form.submit()"
+                    aria-label="Filter Jenis Laporan"
+                    class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 text-sm text-slate-700 focus:bg-white focus:border-[#63882b] focus:outline-none focus:ring-2 focus:ring-[#63882b]/15 transition"
+                >
+                    <option value="">Semua Jenis</option>
+                    <option value="hilang" @selected($filters['type'] === 'hilang')>Barang Hilang</option>
+                    <option value="ditemukan" @selected($filters['type'] === 'ditemukan')>Barang Ditemukan</option>
+                </select>
+            </div>
+
+            <div class="lg:col-span-2">
                 <select
                     name="category"
                     onchange="this.form.submit()"
@@ -91,7 +104,7 @@
                 </select>
             </div>
 
-            <div class="lg:col-span-3">
+            <div class="lg:col-span-2">
                 <select
                     name="status"
                     onchange="this.form.submit()"

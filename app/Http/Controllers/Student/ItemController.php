@@ -73,7 +73,8 @@ class ItemController extends Controller
             ->when($time === 'hari_ini', fn ($q) => $q->whereDate('item_date', today()))
             ->when($time === 'minggu_ini', fn ($q) => $q->where('item_date', '>=', now()->subDays(7)))
             ->when($time === 'bulan_ini', fn ($q) => $q->where('item_date', '>=', now()->subDays(30)))
-            ->latest('item_date')
+            ->orderByRaw("CASE WHEN item_status = 'Selesai' THEN 1 ELSE 0 END ASC")
+            ->latest('created_at')
             ->get()
             ->map(fn (Barang $barang) => $this->mapBarang($barang));
 
@@ -101,6 +102,7 @@ class ItemController extends Controller
         return [
             'id' => $barang->id,
             'type' => $barang->item_type,
+            'item_status' => $barang->item_status,
             'status' => $isLost ? 'Hilang' : 'Ditemukan',
             'status_bg' => $isLost ? 'bg-red-100 text-red-700' : 'bg-lime-100 text-[#4d6f1f]',
             'category' => $barang->category,

@@ -87,6 +87,11 @@ test('end-to-end found item claim flow works with proper authorization', functio
         ->and($laporan->fresh()->report_status)->toBe('Menunggu Pengambilan')
         ->and($barang->fresh()->item_status)->toBe('Menunggu Pengambilan');
 
+    $this->actingAs($claimer)
+        ->get(route('student.claims.index'))
+        ->assertOk()
+        ->assertSee('Menunggu Pengambilan');
+
     // Mahasiswa tidak dapat mengakses proses konfirmasi penyerahan
     $this->actingAs($claimer)->post(route('admin.claims.handover', $klaim2->id))->assertForbidden();
 
@@ -106,14 +111,15 @@ test('end-to-end found item claim flow works with proper authorization', functio
     $this->actingAs($claimer)
         ->get(route('student.claims.index'))
         ->assertOk()
-        ->assertSee(route('student.claims.show', $klaim2->id));
+        ->assertSee(route('student.claims.show', $klaim2->id))
+        ->assertSee('Selesai');
 
     $this->actingAs($claimer)
         ->get(route('student.claims.show', $klaim2->id))
         ->assertOk()
         ->assertSee($klaim2->claim_code)
         ->assertSee('Tumbler Corkcicle Putih')
-        ->assertSee('Disetujui')
+        ->assertSee('Selesai')
         ->assertDontSee('Setujui Klaim');
 
     $this->actingAs($finder)

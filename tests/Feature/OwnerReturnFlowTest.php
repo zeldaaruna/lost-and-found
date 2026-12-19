@@ -95,12 +95,22 @@ test('owner-driven return flow satisfies all 10 business rules', function (): vo
         ->and($laporan->fresh()->report_status)->toBe('Selesai')
         ->and($barang->fresh()->item_status)->toBe('Selesai');
 
-    // 8. Prevent more than one approved return for the same laporan
+    // 8. Prevent submitting or approving more than one return for a Selesai laporan
     $this->actingAs($finderA)->post(route('student.returns.store', $barang->id), [
         'ownership_proof' => UploadedFile::fake()->image('found3.jpg'),
         'additional_notes' => 'Pengajuan susulan',
+    ])->assertForbidden();
+
+    $pgm3 = Pengembalian::create([
+        'return_code' => 'PGM-DUP-001',
+        'user_id' => $finderA->id,
+        'laporan_id' => $laporan->id,
+        'return_date' => now(),
+        'contact_information' => $finderA->email,
+        'found_photo' => '/storage/returns/found3.jpg',
+        'additional_notes' => 'Pengajuan susulan',
+        'return_status' => 'Menunggu verifikasi',
     ]);
-    $pgm3 = Pengembalian::latest('id')->firstOrFail();
     $this->actingAs($owner)->post(route('student.returns.decide', $pgm3->id), ['decision' => 'approve'])
         ->assertSessionHasErrors('decision');
     expect($pgm3->fresh()->return_status)->toBe('Menunggu verifikasi');

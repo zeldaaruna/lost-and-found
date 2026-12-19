@@ -19,20 +19,6 @@
         $isEditingPassword = $errors->any();
     @endphp
 
-    {{-- Edit Profil Button --}}
-    <div class="flex justify-end">
-        <button
-            type="button"
-            id="btn-edit-profile"
-            class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#5c8127] hover:bg-[#4c6b1f] text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer"
-        >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-            </svg>
-            <span>Edit Profil</span>
-        </button>
-    </div>
-
     {{-- Feedback Alert --}}
     @if (session('status_message'))
         <div class="rounded-xl border border-[#c7e09b] bg-[#edf8c6] px-4 py-3 text-sm font-medium text-[#3f5c16]" role="status">
@@ -119,16 +105,29 @@
 
     {{-- Keamanan Akun (Password) --}}
     <section class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
-        <div class="flex items-start gap-3">
-            <div class="w-9 h-9 rounded-xl bg-[#edf6dc] text-[#5c8127] flex items-center justify-center shrink-0">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-xl bg-[#edf6dc] text-[#5c8127] flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Keamanan akun</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Kata sandi akun Anda tersimpan dengan aman.</p>
+                </div>
+            </div>
+
+            <button
+                type="button"
+                id="btn-edit-profile"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#5c8127] hover:bg-[#4c6b1f] text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer self-start sm:self-auto shrink-0"
+            >
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                 </svg>
-            </div>
-            <div>
-                <h3 class="text-base font-bold text-slate-900">Keamanan akun</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Kata sandi akun Anda tersimpan dengan aman.</p>
-            </div>
+                <span>Edit Profil</span>
+            </button>
         </div>
 
         {{-- Read-only Password Summary --}}

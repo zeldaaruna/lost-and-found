@@ -22,7 +22,16 @@ class ClaimController extends Controller
             ->latest('claim_date')
             ->get()
             ->map(function (Klaim $klaim): array {
-                $barang = $klaim->laporan->barang;
+                $laporan = $klaim->laporan;
+                $barang = $laporan->barang;
+
+                $displayStatus = match ($klaim->claim_status) {
+                    'Menunggu verifikasi' => 'Menunggu Verifikasi',
+                    'Disetujui' => $laporan->report_status === 'Menunggu Pengambilan'
+                        ? 'Menunggu Pengambilan'
+                        : ($laporan->report_status === 'Selesai' ? 'Selesai' : 'Disetujui'),
+                    default => $klaim->claim_status,
+                };
 
                 return [
                     'id' => $klaim->id,
@@ -32,7 +41,8 @@ class ClaimController extends Controller
                     'name' => $barang->item_name,
                     'category' => $barang->category,
                     'claim_date' => $klaim->claim_date->format('d M Y'),
-                    'status' => $klaim->claim_status,
+                    'raw_status' => $klaim->claim_status,
+                    'status' => $displayStatus,
                     'status_bg' => $klaim->claim_status === 'Ditolak'
                         ? 'bg-red-100 text-red-700'
                         : 'bg-[#edf8c6] text-[#4d6f1f]',
@@ -43,8 +53,8 @@ class ClaimController extends Controller
 
         $stats = [
             'total' => $myClaims->count(),
-            'in_progress' => $myClaims->where('status', 'Menunggu verifikasi')->count(),
-            'completed' => $myClaims->whereIn('status', ['Disetujui', 'Ditolak'])->count(),
+            'in_progress' => $myClaims->where('raw_status', 'Menunggu verifikasi')->count(),
+            'completed' => $myClaims->whereIn('raw_status', ['Disetujui', 'Ditolak'])->count(),
         ];
 
         $search = trim((string) $request->query('q', ''));
@@ -177,6 +187,10 @@ class ClaimController extends Controller
 
     private function activeClaimStatus(Barang $barang): ?string
     {
+        if (in_array($barang->item_status, ['Selesai', 'Menunggu Pengambilan'], true)) {
+            return 'Disetujui';
+        }
+
         $statuses = $barang->laporans
             ->flatMap(fn ($laporan) => $laporan->klaims)
             ->pluck('claim_status');

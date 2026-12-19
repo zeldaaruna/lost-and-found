@@ -17,15 +17,15 @@ test('student dashboard displays at most three latest database items with valid 
         'role' => 'mahasiswa',
     ]);
 
-    $oldest = Barang::create([
-        'item_name' => 'Barang Terlama',
+    $completed = Barang::create([
+        'item_name' => 'Barang Sudah Selesai',
         'category' => 'Lainnya',
         'color' => 'Merah',
-        'description' => 'Item paling lama',
+        'description' => 'Item sudah selesai',
         'item_type' => 'hilang',
         'item_date' => now()->subDays(5),
         'location' => 'Perpustakaan',
-        'item_status' => 'Mencari',
+        'item_status' => 'Selesai',
     ]);
 
     $latestOne = Barang::create([
@@ -70,8 +70,8 @@ test('student dashboard displays at most three latest database items with valid 
         ->assertSee(route('student.items.show', ['type' => 'hilang', 'id' => $latestOne->id]))
         ->assertSee(route('student.items.show', ['type' => 'ditemukan', 'id' => $latestTwo->id]))
         ->assertSee(route('student.items.show', ['type' => 'ditemukan', 'id' => $latestThree->id]))
-        ->assertDontSee($oldest->item_name)
-        ->assertDontSee('Jam Tangan Analog');
+        ->assertDontSee($completed->item_name)
+        ->assertDontSee('Lihat semua');
 });
 
 test('my returns page scopes data to logged in student and supports filters and empty state', function (): void {

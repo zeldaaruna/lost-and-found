@@ -113,7 +113,35 @@
                 @endif
             @else
             <div class="pt-2">
-                @if ($isLost)
+                @if ($item['item_status'] === 'Selesai')
+                    <div class="space-y-2">
+                        <button
+                            type="button"
+                            disabled
+                            class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-200 px-5 py-3 text-sm font-semibold text-slate-500 cursor-not-allowed"
+                        >
+                            <span>{{ $ctaLabel }}</span>
+                        </button>
+                        <p class="text-xs text-slate-500 text-center">
+                            {{ $isLost
+                                ? 'Barang sudah selesai diproses. Pengajuan pengembalian tidak tersedia.'
+                                : 'Barang sudah selesai diproses. Pengajuan klaim tidak tersedia.' }}
+                        </p>
+                    </div>
+                @elseif (! $isLost && $item['item_status'] === 'Menunggu Pengambilan')
+                    <div class="space-y-2">
+                        <button
+                            type="button"
+                            disabled
+                            class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-200 px-5 py-3 text-sm font-semibold text-slate-500 cursor-not-allowed"
+                        >
+                            <span>Menunggu Pengambilan</span>
+                        </button>
+                        <p class="text-xs text-slate-500 text-center">
+                            Barang sedang menunggu pengambilan oleh pemilik. Pengajuan klaim tidak tersedia.
+                        </p>
+                    </div>
+                @elseif ($isLost)
                     <a
                         href="{{ route('student.returns.create', $item['id']) }}"
                         class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#5c8127] hover:bg-[#4c6b1f] active:bg-[#415c1a] px-5 py-3 text-sm font-semibold text-white shadow-sm transition"

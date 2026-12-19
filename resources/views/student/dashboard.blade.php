@@ -28,8 +28,8 @@
         : 0;
     $completedReportsCount = $user ? $user->laporans()->where('report_status', 'Selesai')->count() : 0;
 
-    $recentItems = \App\Models\Barang::latest('item_date')
-        ->take(3)
+    $recentItems = \App\Models\Barang::where('item_status', '!=', 'Selesai')
+        ->latest('item_date')
         ->get()
         ->map(function (\App\Models\Barang $barang): array {
             $isLost = $barang->item_type === 'hilang';
@@ -267,17 +267,18 @@
 
             {{-- Recent Items --}}
             <section class="space-y-4">
-                <div class="flex items-end justify-between gap-4">
-                    <div>
-                        <p class="text-xs font-semibold text-[#5c8127]">Terbaru di kampus</p>
-                        <h2 class="text-lg sm:text-xl font-bold text-slate-900">Laporan barang terkini</h2>
-                    </div>
-                    <a href="{{ route('student.items.lost') }}" class="text-xs sm:text-sm font-semibold text-[#5c8127] hover:underline whitespace-nowrap">
-                        Lihat semua &rsaquo;
-                    </a>
+                <div>
+                    <p class="text-xs font-semibold text-[#5c8127]">Terbaru di kampus</p>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900">Laporan barang terkini</h2>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                @if ($recentItems->isEmpty())
+                    <div class="bg-white rounded-2xl border border-dashed border-slate-200 p-8 text-center space-y-1.5">
+                        <p class="text-sm font-semibold text-slate-800">Belum ada laporan barang aktif</p>
+                        <p class="text-xs text-slate-500">Laporan barang hilang atau ditemukan yang masih aktif akan muncul di sini.</p>
+                    </div>
+                @else
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     @foreach ($recentItems as $item)
                         <a
                             href="{{ route('student.items.show', ['type' => $item['type'], 'id' => $item['id']]) }}"
@@ -310,7 +311,8 @@
                             </div>
                         </a>
                     @endforeach
-                </div>
+                    </div>
+                @endif
             </section>
         </main>
     </div>

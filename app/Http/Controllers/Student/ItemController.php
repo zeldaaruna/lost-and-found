@@ -57,7 +57,9 @@ class ItemController extends Controller
 
         $baseQuery = Barang::where('item_type', $type);
 
-        $categories = (clone $baseQuery)->distinct()->pluck('category')->values();
+        $categories = (clone $baseQuery)->distinct()->pluck('category')
+            ->sortBy(fn (string $cat) => in_array(mb_strtolower($cat), ['lainnya', 'lain-lain'], true) ? 1 : 0)
+            ->values();
         $locations = (clone $baseQuery)->distinct()->pluck('location')->values();
 
         $items = $baseQuery

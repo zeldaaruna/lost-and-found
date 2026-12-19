@@ -55,10 +55,23 @@ class DashboardController extends Controller
             ->when($status !== '', fn ($col) => $col->where('status', $status))
             ->values();
 
+        $categoryOrder = [
+            'Aksesori' => 1,
+            'Aksesoris' => 1,
+            'Elektronik' => 2,
+            'Tas & Dompet' => 3,
+            'Lainnya' => 4,
+        ];
+
+        $categories = $allReports->pluck('category')
+            ->unique()
+            ->sortBy(fn (string $cat) => $categoryOrder[$cat] ?? 50)
+            ->values();
+
         return view('admin.dashboard', [
             'reports' => $reports,
             'stats' => $stats,
-            'categories' => $allReports->pluck('category')->unique()->values(),
+            'categories' => $categories,
             'statuses' => $allReports->pluck('status')->unique()->values(),
             'filters' => [
                 'q' => $search,

@@ -83,64 +83,40 @@
     {{-- Main Content --}}
     <div class="flex-1 min-w-0 flex flex-col lg:pl-64">
         {{-- Topbar --}}
-        <header class="sticky top-0 z-20 h-16 bg-white border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3 flex-1 max-w-xl">
-                <button
-                    type="button"
-                    id="open-sidebar"
-                    class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer shrink-0"
-                    aria-label="Buka menu"
-                >
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-                    </svg>
-                </button>
-
-                <form method="GET" action="{{ route('admin.dashboard') }}" class="relative flex-1">
-                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
-                    </svg>
-                    <input
-                        type="search"
-                        name="q"
-                        value="{{ $filters['q'] }}"
-                        placeholder="Cari Barang"
-                        class="w-full rounded-xl bg-slate-100 border border-transparent pl-10 pr-4 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-[#63882b] focus:outline-none focus:ring-2 focus:ring-[#63882b]/15 transition"
+        <header class="sticky top-0 z-20 min-h-16 bg-white border-b border-slate-200/80 py-3">
+            <div class="w-full px-4 sm:px-6 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <button
+                        type="button"
+                        id="open-sidebar"
+                        class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer shrink-0"
+                        aria-label="Buka menu"
                     >
-                </form>
-            </div>
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
 
-            <div class="flex items-center gap-3 shrink-0">
-                <div class="w-9 h-9 rounded-full bg-[#e8f2d6] text-[#4d6f1f] font-bold text-xs flex items-center justify-center">
-                    {{ $initials ?: 'AD' }}
+                    <div class="min-w-0">
+                        <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight truncate">Dashboard Admin</h1>
+                        <p class="text-xs sm:text-sm text-slate-500 truncate">Pantau laporan dan klaim Lost &amp; Found UPNVJ.</p>
+                    </div>
                 </div>
-                <div class="hidden sm:block text-left leading-tight">
-                    <p class="text-sm font-semibold text-slate-900">{{ $displayName }}</p>
-                    <p class="text-xs text-slate-500">Admin</p>
+
+                <div class="flex items-center gap-3 shrink-0">
+                    <div class="w-9 h-9 rounded-full bg-[#e8f2d6] text-[#4d6f1f] font-bold text-xs flex items-center justify-center">
+                        {{ $initials ?: 'AD' }}
+                    </div>
+                    <div class="hidden sm:block text-left leading-tight">
+                        <p class="text-sm font-semibold text-slate-900">{{ $displayName }}</p>
+                        <p class="text-xs text-slate-500">Admin</p>
+                    </div>
                 </div>
             </div>
         </header>
 
         {{-- Page Body --}}
         <main class="flex-1 px-4 sm:px-6 py-6 space-y-6 w-full">
-            {{-- Header --}}
-            <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                    <p class="text-xs font-semibold text-[#5c8127]">Ringkasan Sistem</p>
-                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Dashboard Admin</h1>
-                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Pantau laporan dan klaim Lost &amp; Found UPNVJ.</p>
-                </div>
-
-                <a
-                    href="{{ route('admin.reports.index') }}"
-                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#5c8127] hover:bg-[#4c6b1f] text-white text-sm font-semibold shadow-xs transition self-start sm:self-auto"
-                >
-                    <span>Kelola Laporan</span>
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                    </svg>
-                </a>
-            </section>
 
             {{-- 4 Stat Cards --}}
             <section class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -199,9 +175,21 @@
 
             {{-- Report List --}}
             <section id="daftar-laporan" class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-5">
-                <div>
-                    <h2 class="text-base sm:text-lg font-bold text-slate-900">Daftar laporan terbaru</h2>
-                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Semua laporan barang hilang dan ditemukan dari mahasiswa</p>
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900">Daftar laporan terbaru</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Semua laporan barang hilang dan ditemukan dari mahasiswa</p>
+                    </div>
+
+                    <a
+                        href="{{ route('admin.reports.index') }}"
+                        class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#5c8127] hover:bg-[#4c6b1f] text-white text-xs sm:text-sm font-semibold shadow-xs transition self-start sm:self-auto shrink-0"
+                    >
+                        <span>Kelola Laporan</span>
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </a>
                 </div>
 
                 {{-- Search & Filters --}}

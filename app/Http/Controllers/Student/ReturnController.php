@@ -61,10 +61,14 @@ class ReturnController extends Controller
             ->when($status !== '', fn ($col) => $col->where('status', $status))
             ->values();
 
+        $categories = $myReturns->pluck('category')->unique()
+            ->sortBy(fn (string $cat) => in_array(mb_strtolower($cat), ['lainnya', 'lain-lain'], true) ? 1 : 0)
+            ->values();
+
         return view('student.returns.index', [
             'returns' => $returns,
             'stats' => $stats,
-            'categories' => $myReturns->pluck('category')->unique()->values(),
+            'categories' => $categories,
             'statuses' => $myReturns->pluck('status')->unique()->values(),
             'filters' => [
                 'q' => $search,

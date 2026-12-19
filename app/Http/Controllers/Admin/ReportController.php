@@ -60,9 +60,13 @@ class ReportController extends Controller
             ->when($status !== '', fn ($col) => $col->where('status', $status))
             ->values();
 
+        $categories = $allReports->pluck('category')->unique()
+            ->sortBy(fn (string $cat) => in_array(mb_strtolower($cat), ['lainnya', 'lain-lain'], true) ? 1 : 0)
+            ->values();
+
         return view('admin.reports.index', [
             'reports' => $reports,
-            'categories' => $allReports->pluck('category')->unique()->values(),
+            'categories' => $categories,
             'statuses' => $allReports->pluck('status')->unique()->values(),
             'filters' => [
                 'q' => $search,

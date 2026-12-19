@@ -37,7 +37,7 @@ test('owner-driven return flow satisfies all 10 business rules', function (): vo
     $this->actingAs($finderA)->post(route('student.returns.store', $barang->id), [
         'ownership_proof' => UploadedFile::fake()->image('found1.jpg'),
         'additional_notes' => 'Ditemukan di meja perpustakaan',
-    ])->assertRedirect(route('student.items.show', ['type' => 'hilang', 'id' => $barang->id]));
+    ])->assertRedirect(route('student.returns.index'));
 
     $pgm1 = Pengembalian::latest('id')->firstOrFail();
 
@@ -82,7 +82,7 @@ test('owner-driven return flow satisfies all 10 business rules', function (): vo
     $this->actingAs($finderB)->post(route('student.returns.store', $barang->id), [
         'ownership_proof' => UploadedFile::fake()->image('found2.jpg'),
         'additional_notes' => 'Ada inisial AR di strap',
-    ])->assertRedirect(route('student.items.show', ['type' => 'hilang', 'id' => $barang->id]));
+    ])->assertRedirect(route('student.returns.index'));
 
     $pgm2 = Pengembalian::where('user_id', $finderB->id)->firstOrFail();
 

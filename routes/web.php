@@ -52,9 +52,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/laporan', [AdminReportController::class, 'index'])->name('reports.index');
     Route::get('/laporan/{id}', [AdminReportController::class, 'show'])->name('reports.show');
     Route::patch('/laporan/{id}/status', [AdminReportController::class, 'updateStatus'])->name('reports.updateStatus');
+    Route::delete('/laporan/{id}', [AdminReportController::class, 'destroy'])->name('reports.destroy');
     Route::get('/klaim', [AdminClaimController::class, 'index'])->name('claims.index');
     Route::get('/klaim/{id}', [AdminClaimController::class, 'show'])->name('claims.show');
     Route::post('/klaim/{id}/verifikasi', [AdminClaimController::class, 'verify'])->name('claims.verify');
+    Route::post('/klaim/{id}/penyerahan', [AdminClaimController::class, 'handover'])->name('claims.handover');
     Route::get('/profil', [ProfileController::class, 'show'])->name('profile.show');
     Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 });

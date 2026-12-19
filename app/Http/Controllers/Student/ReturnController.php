@@ -36,7 +36,7 @@ class ReturnController extends Controller
                     'status_bg' => $item->return_status === 'Ditolak'
                         ? 'bg-red-100 text-red-700'
                         : 'bg-[#edf8c6] text-[#4d6f1f]',
-                    'verification_notes' => $item->verification_notes ?? '—',
+                    'verification_notes' => $item->verification_notes ?? '-',
                     'image' => $barang->photo ?? 'https://via.placeholder.com/200?text=No+Image',
                 ];
             });
@@ -137,7 +137,7 @@ class ReturnController extends Controller
         ]);
 
         return redirect()
-            ->route('student.items.show', ['type' => 'hilang', 'id' => $barang->id])
+            ->route('student.returns.index')
             ->with('status_message', 'Pengajuan pengembalian barang berhasil dikirim.');
     }
 

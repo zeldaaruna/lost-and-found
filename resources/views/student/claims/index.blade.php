@@ -1,6 +1,6 @@
 @extends('layouts.student')
 
-@section('title', 'Klaim Saya — UPNVJ Lost & Found')
+@section('title', 'Klaim Saya | UPNVJ Lost & Found')
 
 @section('topbar-left')
     <div class="min-w-0">

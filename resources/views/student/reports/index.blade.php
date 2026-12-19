@@ -1,6 +1,6 @@
 @extends('layouts.student')
 
-@section('title', 'Laporan Saya — UPNVJ Lost & Found')
+@section('title', 'Laporan Saya | UPNVJ Lost & Found')
 
 @section('topbar-left')
     <div class="min-w-0">
@@ -132,42 +132,42 @@
             </div>
         @else
             <div class="overflow-x-auto rounded-xl border border-slate-200/80">
-                <table class="w-full text-left border-collapse min-w-[720px]">
+                <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-[#edf8c6] text-[#3f5c16] text-xs font-semibold">
-                            <th class="py-3 px-4">ID Laporan</th>
-                            <th class="py-3 px-4">Barang</th>
-                            <th class="py-3 px-4">Jenis</th>
-                            <th class="py-3 px-4">Lokasi</th>
-                            <th class="py-3 px-4">Tanggal</th>
-                            <th class="py-3 px-4 text-center">Status</th>
-                            <th class="py-3 px-4 text-right">Aksi</th>
+                            <th class="py-3 px-3">ID Laporan</th>
+                            <th class="py-3 px-3">Barang</th>
+                            <th class="py-3 px-3">Jenis</th>
+                            <th class="py-3 px-3">Lokasi</th>
+                            <th class="py-3 px-3">Tanggal</th>
+                            <th class="py-3 px-3 text-center">Status</th>
+                            <th class="py-3 px-3 text-right">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100 text-sm">
+                    <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
                         @foreach ($reports as $report)
                             <tr class="hover:bg-slate-50/70 transition">
-                                <td class="py-3.5 px-4 font-medium text-slate-700 whitespace-nowrap">{{ $report['report_code'] }}</td>
-                                <td class="py-3.5 px-4">
-                                    <div class="flex items-center gap-3">
+                                <td class="py-3 px-3 font-medium text-slate-700 whitespace-nowrap">{{ $report['report_code'] }}</td>
+                                <td class="py-3 px-3 min-w-[160px]">
+                                    <div class="flex items-center gap-2.5">
                                         <img
                                             src="{{ $report['image'] }}"
                                             alt="{{ $report['name'] }}"
                                             class="w-9 h-9 rounded-lg object-cover bg-slate-100 shrink-0"
                                         >
-                                        <span class="font-medium text-slate-900">{{ $report['name'] }}</span>
+                                        <span class="font-medium text-slate-900 leading-snug">{{ $report['name'] }}</span>
                                     </div>
                                 </td>
-                                <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">{{ $report['type_label'] }}</td>
-                                <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">{{ $report['location'] }}</td>
-                                <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">{{ $report['date'] }}</td>
-                                <td class="py-3.5 px-4 text-center whitespace-nowrap">
-                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold {{ $report['status_bg'] }}">
+                                <td class="py-3 px-3 text-slate-600 whitespace-nowrap">{{ $report['type_label'] }}</td>
+                                <td class="py-3 px-3 text-slate-600">{{ $report['location'] }}</td>
+                                <td class="py-3 px-3 text-slate-600 whitespace-nowrap">{{ $report['date'] }}</td>
+                                <td class="py-3 px-3 text-center">
+                                    <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-full text-[11px] font-semibold leading-tight {{ $report['status_bg'] }}">
                                         {{ $report['status'] }}
                                     </span>
                                 </td>
-                                <td class="py-3.5 px-4 text-right whitespace-nowrap">
-                                    <div class="inline-flex items-center justify-end gap-3">
+                                <td class="py-3 px-3 text-right whitespace-nowrap">
+                                    <div class="inline-flex items-center justify-end gap-2">
                                         @if ($report['type'] === 'hilang')
                                             <a
                                                 href="{{ route('student.reports.returns', $report['laporan_id']) }}"

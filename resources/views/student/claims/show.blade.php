@@ -1,6 +1,6 @@
 @extends('layouts.student')
 
-@section('title', 'Detail Pengajuan Klaim — UPNVJ Lost & Found')
+@section('title', 'Detail Pengajuan Klaim | UPNVJ Lost & Found')
 
 @section('topbar-left')
     <div class="min-w-0">
@@ -112,7 +112,7 @@
 
             <div class="pt-3 border-t border-slate-100 space-y-1.5">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Keterangan Klaim</h3>
-                <p class="text-sm leading-relaxed text-slate-600">{{ $klaim->additional_notes ?? '—' }}</p>
+                <p class="text-sm leading-relaxed text-slate-600">{{ $klaim->additional_notes ?? '-' }}</p>
             </div>
         </section>
     </div>
@@ -125,15 +125,17 @@
                 <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
                     @if ($klaim->claim_status === 'Menunggu verifikasi')
                         Klaim Anda sedang menunggu verifikasi oleh admin.
+                    @elseif ($klaim->claim_status === 'Disetujui' && $klaim->laporan->report_status === 'Menunggu Pengambilan')
+                        Klaim Anda telah disetujui. Status laporan saat ini <span class="font-semibold text-[#5c8127]">Menunggu Pengambilan</span> dan penyerahan barang menunggu konfirmasi admin.
                     @elseif ($klaim->claim_status === 'Disetujui')
-                        Klaim Anda telah disetujui oleh admin. Silakan koordinasikan pengambilan barang.
+                        Barang telah diserahkan dan proses klaim berstatus <span class="font-semibold text-[#5c8127]">Selesai</span>.
                     @else
                         Klaim Anda ditolak oleh admin berdasarkan hasil pemeriksaan bukti.
                     @endif
                 </p>
             </div>
             <span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-semibold {{ $statusBg }} self-start sm:self-auto">
-                {{ $klaim->claim_status }}
+                {{ $klaim->claim_status === 'Disetujui' ? $klaim->laporan->report_status : $klaim->claim_status }}
             </span>
         </div>
 

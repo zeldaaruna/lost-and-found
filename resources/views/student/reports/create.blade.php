@@ -1,6 +1,6 @@
 @extends('layouts.student')
 
-@section('title', 'Lapor Barang — UPNVJ Lost & Found')
+@section('title', 'Lapor Barang | UPNVJ Lost & Found')
 
 @section('topbar-left')
     <div class="min-w-0">
@@ -26,7 +26,15 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('student.reports.store') }}" enctype="multipart/form-data" class="space-y-6">
+    <form
+        method="POST"
+        action="{{ route('student.reports.store') }}"
+        enctype="multipart/form-data"
+        class="space-y-6"
+        data-confirm-title="Kirim Laporan Barang"
+        data-confirm-message="Pastikan data dan foto barang yang Anda masukkan sudah benar. Lanjutkan mengirim laporan?"
+        data-confirm-button="Ya, Kirim Laporan"
+    >
         @csrf
         <input type="hidden" name="report_type" id="report-type-input" value="{{ $activeType }}">
 
@@ -128,17 +136,15 @@
                     <label for="location" class="block text-xs font-semibold text-slate-700 mb-1.5">
                         <span id="label-location">{{ $isLost ? 'Lokasi Kehilangan' : 'Lokasi Ditemukan' }}</span> <span class="text-red-500">*</span>
                     </label>
-                    <select
+                    <input
                         id="location"
                         name="location"
+                        type="text"
+                        value="{{ old('location') }}"
                         required
-                        class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#63882b] focus:outline-none focus:ring-2 focus:ring-[#63882b]/15 transition"
+                        placeholder="Contoh: Masjid Kampus Area Wudhu"
+                        class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#63882b] focus:outline-none focus:ring-2 focus:ring-[#63882b]/15 transition"
                     >
-                        <option value="">Pilih Lokasi</option>
-                        @foreach (['Perpustakaan', 'Gedung FIK', 'Kantin Bhineka', 'Masjid', 'Parkiran', 'Lapangan', 'Lainnya'] as $loc)
-                            <option value="{{ $loc }}" @selected(old('location') === $loc)>{{ $loc }}</option>
-                        @endforeach
-                    </select>
                 </div>
 
                 <div>
@@ -196,7 +202,7 @@
                 for="photo"
                 class="flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/70 hover:bg-slate-50 hover:border-[#63882b]/50 p-6 sm:p-8 text-center cursor-pointer transition"
             >
-                <img id="photo-preview" src="#" alt="Preview foto barang" class="hidden max-h-48 rounded-lg object-contain mb-2">
+                <img id="photo-preview" src="#" alt="Preview foto barang" class="hidden mx-auto max-h-56 w-auto max-w-full rounded-lg object-contain mb-2">
                 <div id="photo-placeholder" class="flex flex-col items-center gap-1.5">
                     <div class="w-10 h-10 rounded-full bg-[#edf6dc] text-[#5c8127] flex items-center justify-center">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

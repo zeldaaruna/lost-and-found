@@ -36,7 +36,7 @@ class ClaimController extends Controller
                     'status_bg' => $klaim->claim_status === 'Ditolak'
                         ? 'bg-red-100 text-red-700'
                         : 'bg-[#edf8c6] text-[#4d6f1f]',
-                    'verification_notes' => $klaim->verification_notes ?? '—',
+                    'verification_notes' => $klaim->verification_notes ?? '-',
                     'image' => $barang->photo ?? 'https://via.placeholder.com/200?text=No+Image',
                 ];
             });

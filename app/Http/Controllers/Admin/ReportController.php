@@ -14,10 +14,17 @@ class ReportController extends Controller
     public function index(Request $request): View
     {
         $allReports = Laporan::with('barang')
+            ->withCount(['klaims', 'pengembalians'])
             ->latest('report_date')
             ->get()
             ->map(function (Laporan $laporan): array {
                 $barang = $laporan->barang;
+                $isCompleted = $laporan->report_status === 'Selesai';
+                $hasHistory = $laporan->klaims_count > 0 || $laporan->pengembalians_count > 0;
+                $canDelete = ! $isCompleted && ! $hasHistory;
+                $deleteReason = $isCompleted
+                    ? 'Laporan berstatus Selesai tidak dapat dihapus.'
+                    : ($hasHistory ? 'Laporan yang sudah memiliki riwayat klaim/pengembalian tidak dapat dihapus.' : '');
 
                 return [
                     'id' => $barang->id,
@@ -32,6 +39,8 @@ class ReportController extends Controller
                     'status' => $laporan->report_status,
                     'status_bg' => 'bg-[#edf8c6] text-[#4d6f1f]',
                     'image' => $barang->photo ?? 'https://via.placeholder.com/200?text=No+Image',
+                    'can_delete' => $canDelete,
+                    'delete_reason' => $deleteReason,
                 ];
             });
 
@@ -74,7 +83,7 @@ class ReportController extends Controller
 
         return view('admin.reports.show', [
             'laporan' => $laporan,
-            'statuses' => ['Mencari', 'Diamankan', 'Selesai'],
+            'statuses' => ['Mencari', 'Diamankan', 'Menunggu Pengambilan'],
         ]);
     }
 
@@ -83,10 +92,10 @@ class ReportController extends Controller
         $laporan = Laporan::with('barang')->findOrFail($id);
 
         $validated = $request->validate([
-            'report_status' => ['required', 'in:Mencari,Diamankan,Selesai'],
+            'report_status' => ['required', 'in:Mencari,Diamankan,Menunggu Pengambilan'],
         ], [
             'report_status.required' => 'Status laporan wajib dipilih.',
-            'report_status.in' => 'Status laporan tidak valid.',
+            'report_status.in' => 'Status laporan tidak valid. Status Selesai hanya melalui konfirmasi penyerahan barang.',
         ]);
 
         DB::transaction(function () use ($laporan, $validated): void {
@@ -102,5 +111,33 @@ class ReportController extends Controller
         return redirect()
             ->route('admin.reports.show', $laporan->id)
             ->with('status_message', "Status laporan {$laporan->report_code} berhasil diperbarui menjadi {$validated['report_status']}.");
+    }
+
+    public function destroy(int $id): RedirectResponse
+    {
+        $laporan = Laporan::with('barang')
+            ->withCount(['klaims', 'pengembalians'])
+            ->findOrFail($id);
+
+        if ($laporan->report_status === 'Selesai' || $laporan->klaims_count > 0 || $laporan->pengembalians_count > 0) {
+            return redirect()
+                ->route('admin.reports.index')
+                ->withErrors(['delete' => 'Laporan tidak dapat dihapus karena sudah berstatus Selesai atau memiliki riwayat klaim/pengembalian.']);
+        }
+
+        $reportCode = $laporan->report_code;
+
+        DB::transaction(function () use ($laporan): void {
+            $barang = $laporan->barang;
+            $laporan->delete();
+
+            if ($barang && $barang->laporans()->count() === 0) {
+                $barang->delete();
+            }
+        });
+
+        return redirect()
+            ->route('admin.reports.index')
+            ->with('status_message', "Laporan {$reportCode} berhasil dihapus.");
     }
 }

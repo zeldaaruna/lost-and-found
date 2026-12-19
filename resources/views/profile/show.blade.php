@@ -1,6 +1,6 @@
 @extends($layout)
 
-@section('title', 'Profil Saya — UPNVJ Lost & Found')
+@section('title', 'Profil Saya | UPNVJ Lost & Found')
 
 @section('topbar-left')
     <div class="min-w-0">
@@ -149,6 +149,9 @@
             method="POST"
             action="{{ $passwordRoute }}"
             class="{{ $isEditingPassword ? 'block' : 'hidden' }} space-y-4 pt-2"
+            data-confirm-title="Simpan Kata Sandi Baru"
+            data-confirm-message="Apakah Anda yakin ingin memperbarui kata sandi akun Anda?"
+            data-confirm-button="Ya, Simpan"
         >
             @csrf
             @method('PUT')

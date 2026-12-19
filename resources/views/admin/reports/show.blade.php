@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Detail Laporan — Admin UPNVJ Lost & Found')
+@section('title', 'Detail Laporan | Admin UPNVJ Lost & Found')
 
 @section('topbar-left')
     <div class="min-w-0">
@@ -145,6 +145,9 @@
                     method="POST"
                     action="{{ route('admin.reports.updateStatus', $laporan->id) }}"
                     class="{{ $isEditingStatus ? 'block' : 'hidden' }} space-y-4"
+                    data-confirm-title="Simpan Status Laporan"
+                    data-confirm-message="Perubahan status akan langsung terlihat pada halaman mahasiswa dan admin. Lanjutkan?"
+                    data-confirm-button="Ya, Simpan Status"
                 >
                     @csrf
                     @method('PATCH')

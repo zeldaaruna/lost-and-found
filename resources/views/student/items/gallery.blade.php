@@ -6,7 +6,7 @@
     $formAction = $isLost ? route('student.items.lost') : route('student.items.found');
 @endphp
 
-@section('title', $pageTitle . ' — UPNVJ Lost & Found')
+@section('title', $pageTitle . ' | UPNVJ Lost & Found')
 
 @section('topbar-left')
     <div class="min-w-0">

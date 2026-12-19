@@ -153,6 +153,8 @@
 </div>
 
 @include('components.image-lightbox')
+@include('components.confirm-modal')
+@include('components.toast-notification')
 
 <script>
     document.addEventListener('DOMContentLoaded', () => {

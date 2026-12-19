@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Detail Verifikasi Pengembalian — Admin UPNVJ Lost & Found')
+@section('title', 'Detail Verifikasi Pengembalian | Admin UPNVJ Lost & Found')
 
 @section('topbar-left')
     <div class="min-w-0">

@@ -1,6 +1,6 @@
 @extends('layouts.student')
 
-@section('title', 'Ajukan Pengembalian Barang — UPNVJ Lost & Found')
+@section('title', 'Ajukan Pengembalian Barang | UPNVJ Lost & Found')
 
 @section('topbar-left')
     <div class="min-w-0">
@@ -31,7 +31,15 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('student.returns.store', $barang->id) }}" enctype="multipart/form-data" class="space-y-5">
+    <form
+        method="POST"
+        action="{{ route('student.returns.store', $barang->id) }}"
+        enctype="multipart/form-data"
+        class="space-y-5"
+        data-confirm-title="Kirim Pengajuan Pengembalian"
+        data-confirm-message="Pengajuan pengembalian beserta foto bukti akan diteruskan ke pemilik barang. Lanjutkan?"
+        data-confirm-button="Ya, Kirim Pengajuan"
+    >
         @csrf
 
         {{-- Informasi Barang Hilang Card --}}
@@ -85,7 +93,7 @@
                 for="ownership_proof"
                 class="flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#c7dc8d] bg-[#f7fbe9] hover:bg-[#f1f8da] p-7 sm:p-10 text-center cursor-pointer transition"
             >
-                <img id="proof-preview" src="#" alt="Preview bukti barang" class="hidden max-h-48 rounded-lg object-contain mb-2">
+                <img id="proof-preview" src="#" alt="Preview bukti barang" class="hidden mx-auto max-h-56 w-auto max-w-full rounded-lg object-contain mb-2">
                 <div id="proof-placeholder" class="flex flex-col items-center gap-1.5">
                     <div class="w-10 h-10 rounded-full bg-white text-[#5c8127] flex items-center justify-center shadow-2xs">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

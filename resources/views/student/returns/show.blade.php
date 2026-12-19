@@ -1,6 +1,6 @@
 @extends('layouts.student')
 
-@section('title', 'Detail Pengajuan Pengembalian — UPNVJ Lost & Found')
+@section('title', 'Detail Pengajuan Pengembalian | UPNVJ Lost & Found')
 
 @section('topbar-left')
     <div class="min-w-0">
@@ -132,7 +132,14 @@
                         Tolak
                     </button>
 
-                    <form method="POST" action="{{ route('student.returns.decide', $pengembalian->id) }}">
+                    <form
+                        method="POST"
+                        action="{{ route('student.returns.decide', $pengembalian->id) }}"
+                        class="m-0"
+                        data-confirm-title="Setujui Pengembalian"
+                        data-confirm-message="Apakah Anda yakin barang ini milik Anda dan ingin menyetujui pengembalian? Status laporan akan berubah menjadi Selesai."
+                        data-confirm-button="Ya, Setujui"
+                    >
                         @csrf
                         <input type="hidden" name="decision" value="approve">
                         <button
@@ -150,6 +157,10 @@
                 method="POST"
                 action="{{ route('student.returns.decide', $pengembalian->id) }}"
                 class="{{ $errors->has('verification_notes') ? '' : 'hidden' }} pt-4 border-t border-slate-100 space-y-3"
+                data-confirm-title="Tolak Pengembalian"
+                data-confirm-message="Pengajuan ini akan ditolak dan alasan penolakan akan dikirim ke penemu. Lanjutkan?"
+                data-confirm-button="Ya, Tolak"
+                data-confirm-variant="danger"
             >
                 @csrf
                 <input type="hidden" name="decision" value="reject">

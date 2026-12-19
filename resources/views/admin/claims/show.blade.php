@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Detail Verifikasi Klaim — Admin UPNVJ Lost & Found')
+@section('title', 'Detail Verifikasi Klaim | Admin UPNVJ Lost & Found')
 
 @section('topbar-left')
     <div class="min-w-0">
@@ -154,6 +154,35 @@
                     <p class="text-xs text-slate-600">{{ $claim['verification_notes'] }}</p>
                 </div>
             @endif
+
+            @if ($claim['can_handover'])
+                <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <p class="text-sm font-bold text-slate-900">Konfirmasi Penyerahan Barang</p>
+                        <p class="text-xs text-slate-500">Status laporan saat ini <span class="font-semibold text-[#5c8127]">Menunggu Pengambilan</span>. Konfirmasi setelah barang diterima pemilik.</p>
+                    </div>
+                    <form
+                        method="POST"
+                        action="{{ route('admin.claims.handover', $claim['id']) }}"
+                        class="m-0 shrink-0"
+                        data-confirm-title="Konfirmasi Penyerahan Barang"
+                        data-confirm-message="Pastikan barang sudah benar-benar diterima oleh pemiliknya. Status laporan akan berubah menjadi Selesai."
+                        data-confirm-button="Ya, Konfirmasi Penyerahan"
+                    >
+                        @csrf
+                        <button
+                            type="submit"
+                            class="px-5 py-2.5 rounded-xl bg-[#5c8127] hover:bg-[#4c6b1f] text-white text-sm font-semibold shadow-xs transition cursor-pointer"
+                        >
+                            Konfirmasi Penyerahan Barang
+                        </button>
+                    </form>
+                </div>
+            @elseif ($claim['status'] === 'Disetujui' && $claim['report_status'] === 'Selesai')
+                <div class="rounded-xl bg-[#edf8c6] border border-[#c7e09b] px-4 py-3 text-xs font-semibold text-[#3f5c16]">
+                    Barang telah diserahkan kepada pemilik dan laporan berstatus Selesai.
+                </div>
+            @endif
         @else
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
@@ -170,7 +199,14 @@
                         Tolak Klaim
                     </button>
 
-                    <form method="POST" action="{{ route('admin.claims.verify', $claim['id']) }}">
+                    <form
+                        method="POST"
+                        action="{{ route('admin.claims.verify', $claim['id']) }}"
+                        class="m-0"
+                        data-confirm-title="Setujui Klaim"
+                        data-confirm-message="Klaim akan disetujui dan status laporan barang berubah menjadi Selesai. Lanjutkan?"
+                        data-confirm-button="Ya, Setujui"
+                    >
                         @csrf
                         <input type="hidden" name="decision" value="approve">
                         <button
@@ -189,6 +225,10 @@
                 method="POST"
                 action="{{ route('admin.claims.verify', $claim['id']) }}"
                 class="{{ $errors->has('verification_notes') ? '' : 'hidden' }} pt-4 border-t border-slate-100 space-y-3"
+                data-confirm-title="Tolak Klaim"
+                data-confirm-message="Klaim akan ditolak dan alasan penolakan akan ditampilkan ke mahasiswa. Lanjutkan?"
+                data-confirm-button="Ya, Tolak"
+                data-confirm-variant="danger"
             >
                 @csrf
                 <input type="hidden" name="decision" value="reject">

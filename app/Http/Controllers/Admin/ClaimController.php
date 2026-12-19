@@ -88,14 +88,48 @@ class ClaimController extends Controller
             ]);
 
             if ($newStatus === 'Disetujui') {
-                $klaim->laporan?->update(['report_status' => 'Selesai']);
-                $klaim->laporan?->barang?->update(['item_status' => 'Selesai']);
+                $klaim->laporan?->update(['report_status' => 'Menunggu Pengambilan']);
+                $klaim->laporan?->barang?->update(['item_status' => 'Menunggu Pengambilan']);
             }
         });
 
         return redirect()
             ->route('admin.claims.show', $klaim->id)
             ->with('status_message', "Klaim {$klaim->claim_code} berhasil diperbarui menjadi {$newStatus}.");
+    }
+
+    public function handover(int $id): RedirectResponse
+    {
+        $error = null;
+
+        DB::transaction(function () use ($id, &$error): void {
+            $klaim = Klaim::with('laporan.barang')->lockForUpdate()->findOrFail($id);
+
+            if ($klaim->claim_status !== 'Disetujui') {
+                $error = 'Penyerahan hanya dapat dikonfirmasi untuk klaim yang sudah disetujui.';
+
+                return;
+            }
+
+            if (! $klaim->laporan || $klaim->laporan->report_status !== 'Menunggu Pengambilan') {
+                $error = 'Penyerahan barang sudah dikonfirmasi atau status laporan tidak valid.';
+
+                return;
+            }
+
+            $klaim->laporan->update(['report_status' => 'Selesai']);
+            $klaim->laporan->barang?->update(['item_status' => 'Selesai']);
+        });
+
+        if ($error !== null) {
+            return redirect()
+                ->route('admin.claims.show', $id)
+                ->withErrors(['handover' => $error]);
+        }
+
+        return redirect()
+            ->route('admin.claims.show', $id)
+            ->with('status_message', 'Penyerahan barang berhasil dikonfirmasi. Status laporan sekarang Selesai.');
     }
 
     /**
@@ -120,10 +154,12 @@ class ClaimController extends Controller
             'claimant_name' => $user->name,
             'claimant_contact' => $user->email,
             'claimant_relation' => $klaim->claimant_relation,
-            'evidence_summary' => $klaim->ownership_proof ?? '—',
+            'evidence_summary' => $klaim->ownership_proof ?? '-',
             'evidence_files' => is_array($klaim->ownership_proof_files) ? $klaim->ownership_proof_files : [],
-            'claim_description' => $klaim->additional_notes ?? '—',
+            'claim_description' => $klaim->additional_notes ?? '-',
             'status' => $klaim->claim_status,
+            'report_status' => $klaim->laporan->report_status,
+            'can_handover' => $klaim->claim_status === 'Disetujui' && $klaim->laporan->report_status === 'Menunggu Pengambilan',
             'is_processed' => $klaim->claim_status !== 'Menunggu verifikasi',
             'status_bg' => $klaim->claim_status === 'Ditolak'
                 ? 'bg-red-100 text-red-700'

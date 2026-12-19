@@ -1,6 +1,6 @@
 @extends('layouts.student')
 
-@section('title', 'Ajukan Klaim Barang — UPNVJ Lost & Found')
+@section('title', 'Ajukan Klaim Barang | UPNVJ Lost & Found')
 
 @section('topbar-left')
     <div class="min-w-0">
@@ -31,7 +31,15 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('student.claims.store', $barang->id) }}" enctype="multipart/form-data" class="space-y-5">
+    <form
+        method="POST"
+        action="{{ route('student.claims.store', $barang->id) }}"
+        enctype="multipart/form-data"
+        class="space-y-5"
+        data-confirm-title="Kirim Pengajuan Klaim"
+        data-confirm-message="Bukti kepemilikan dan keterangan akan dikirim untuk diverifikasi oleh admin. Lanjutkan?"
+        data-confirm-button="Ya, Kirim Klaim"
+    >
         @csrf
 
         {{-- Informasi Barang Ditemukan Card --}}
@@ -85,7 +93,7 @@
                 for="ownership_proof_files"
                 class="flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#c7dc8d] bg-[#f7fbe9] hover:bg-[#f1f8da] p-7 sm:p-10 text-center cursor-pointer transition"
             >
-                <div id="proof-previews" class="hidden w-full grid-cols-2 sm:grid-cols-3 gap-3 mb-2"></div>
+                <div id="proof-previews" class="hidden w-full flex-wrap items-center justify-center gap-3 mb-2"></div>
                 <div id="proof-placeholder" class="flex flex-col items-center gap-1.5">
                     <div class="w-10 h-10 rounded-full bg-white text-[#5c8127] flex items-center justify-center shadow-2xs">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -114,7 +122,7 @@
                 <label for="additional_notes" class="block text-base font-bold text-slate-900">
                     Keterangan <span class="text-red-500">*</span>
                 </label>
-                <p class="text-xs text-slate-500 mt-0.5">Jelaskan secara singkat mengapa barang ini milik Anda — ciri khas, isi, tanda khusus, atau konteks kehilangan.</p>
+                <p class="text-xs text-slate-500 mt-0.5">Jelaskan secara singkat mengapa barang ini milik Anda, seperti ciri khas, isi, tanda khusus, atau konteks kehilangan.</p>
             </div>
 
             <textarea
@@ -192,7 +200,7 @@
 
                 if (imageFiles.length > 0) {
                     proofPreviews.classList.remove('hidden');
-                    proofPreviews.classList.add('grid');
+                    proofPreviews.classList.add('flex');
                     proofPlaceholder.classList.add('hidden');
 
                     imageFiles.forEach((file) => {
@@ -201,13 +209,14 @@
                             const img = document.createElement('img');
                             img.src = ev.target.result;
                             img.alt = file.name;
-                            img.className = 'w-full h-28 rounded-lg object-cover border border-slate-200 bg-white';
+                            img.className = 'mx-auto max-h-56 w-auto max-w-full rounded-lg object-contain border border-slate-200 bg-white';
                             proofPreviews.appendChild(img);
                         };
                         reader.readAsDataURL(file);
                     });
                 } else {
                     proofPreviews.classList.add('hidden');
+                    proofPreviews.classList.remove('flex');
                     proofPlaceholder.classList.remove('hidden');
                 }
             });

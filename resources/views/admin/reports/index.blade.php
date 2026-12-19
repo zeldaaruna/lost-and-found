@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Daftar Laporan — Admin UPNVJ Lost & Found')
+@section('title', 'Daftar Laporan | Admin UPNVJ Lost & Found')
 
 @section('topbar-left')
     <div class="min-w-0">
@@ -10,6 +10,18 @@
 @endsection
 
 @section('content')
+    @if (session('status_message'))
+        <div class="rounded-xl border border-[#c7e09b] bg-[#edf8c6] px-4 py-3 text-sm font-medium text-[#3f5c16]" role="status">
+            {{ session('status_message') }}
+        </div>
+    @endif
+
+    @if ($errors->any())
+        <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+            {{ $errors->first() }}
+        </div>
+    @endif
+
     <section class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-5">
         <div>
             <h2 class="text-base sm:text-lg font-bold text-slate-900">Daftar laporan barang</h2>
@@ -121,9 +133,41 @@
                                     </span>
                                 </td>
                                 <td class="py-3.5 px-4 text-right whitespace-nowrap">
-                                    <a href="{{ route('admin.reports.show', $report['laporan_id']) }}" class="text-xs font-semibold text-[#5c8127] hover:text-[#44611b] hover:underline">
-                                        Lihat detail
-                                    </a>
+                                    <div class="inline-flex items-center justify-end gap-3">
+                                        <a href="{{ route('admin.reports.show', $report['laporan_id']) }}" class="text-xs font-semibold text-[#5c8127] hover:text-[#44611b] hover:underline">
+                                            Lihat detail
+                                        </a>
+
+                                        @if ($report['can_delete'])
+                                            <form
+                                                method="POST"
+                                                action="{{ route('admin.reports.destroy', $report['laporan_id']) }}"
+                                                class="m-0 inline"
+                                                data-confirm-title="Hapus Laporan"
+                                                data-confirm-message="Apakah Anda yakin ingin menghapus laporan {{ $report['report_code'] }}? Tindakan ini tidak dapat dibatalkan."
+                                                data-confirm-button="Ya, Hapus"
+                                                data-confirm-variant="danger"
+                                            >
+                                                @csrf
+                                                @method('DELETE')
+                                                <button
+                                                    type="submit"
+                                                    class="text-xs font-semibold text-red-600 hover:text-red-700 hover:underline cursor-pointer"
+                                                >
+                                                    Hapus
+                                                </button>
+                                            </form>
+                                        @else
+                                            <button
+                                                type="button"
+                                                disabled
+                                                title="{{ $report['delete_reason'] }}"
+                                                class="text-xs font-semibold text-slate-400 cursor-not-allowed opacity-60"
+                                            >
+                                                Hapus
+                                            </button>
+                                        @endif
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach

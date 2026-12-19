@@ -45,7 +45,7 @@ test('end-to-end student return flow works with proper authorization', function 
     $this->actingAs($finder)->post(route('student.returns.store', $barang->id), [
         'ownership_proof' => UploadedFile::fake()->image('temuan1.jpg'),
         'additional_notes' => 'Ditemukan di dekat pos satpam parkiran.',
-    ])->assertRedirect(route('student.items.show', ['type' => 'hilang', 'id' => $barang->id]));
+    ])->assertRedirect(route('student.returns.index'));
 
     $pgm1 = Pengembalian::where('laporan_id', $laporan->id)->firstOrFail();
     expect($pgm1->return_status)->toBe('Menunggu verifikasi');
@@ -85,7 +85,7 @@ test('end-to-end student return flow works with proper authorization', function 
     $this->actingAs($finder)->post(route('student.returns.store', $barang->id), [
         'ownership_proof' => UploadedFile::fake()->image('temuan2.jpg'),
         'additional_notes' => 'Foto ulang dengan gantungan biru terlihat jelas.',
-    ])->assertRedirect(route('student.items.show', ['type' => 'hilang', 'id' => $barang->id]));
+    ])->assertRedirect(route('student.returns.index'));
 
     $pgm2 = Pengembalian::where('laporan_id', $laporan->id)->latest('id')->firstOrFail();
 

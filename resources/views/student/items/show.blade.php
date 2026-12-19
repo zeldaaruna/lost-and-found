@@ -13,7 +13,7 @@
     $ctaLabel = $isLost ? 'Ajukan Pengembalian Barang' : 'Ajukan Klaim Barang';
 @endphp
 
-@section('title', $item['name'] . ' — ' . $pageTitle)
+@section('title', $item['name'] . ' | ' . $pageTitle)
 
 @section('topbar-left')
     <div class="min-w-0">
@@ -99,7 +99,19 @@
             </div>
 
             {{-- Action Button --}}
-            @if (! ($isReporter ?? false))
+            @if ($isReporter ?? false)
+                @if (! $isLost)
+                    <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4 text-xs text-slate-600">
+                        @if (($claimState ?? 'available') === 'approved')
+                            Klaim kepemilikan untuk barang ini telah <span class="font-semibold text-[#5c8127]">Disetujui</span> oleh admin.
+                        @elseif (($claimState ?? 'available') === 'pending')
+                            Saat ini ada pengajuan klaim yang sedang <span class="font-semibold text-[#5c8127]">Menunggu Verifikasi</span> admin.
+                        @else
+                            Belum ada pengajuan klaim aktif untuk barang temuan ini.
+                        @endif
+                    </div>
+                @endif
+            @else
             <div class="pt-2">
                 @if ($isLost)
                     <a

@@ -99,19 +99,6 @@
             </div>
 
             {{-- Action Button --}}
-            @if ($isReporter ?? false)
-                @if (! $isLost)
-                    <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4 text-xs text-slate-600">
-                        @if (($claimState ?? 'available') === 'approved')
-                            Klaim kepemilikan untuk barang ini telah <span class="font-semibold text-[#5c8127]">Disetujui</span> oleh admin.
-                        @elseif (($claimState ?? 'available') === 'pending')
-                            Saat ini ada pengajuan klaim yang sedang <span class="font-semibold text-[#5c8127]">Menunggu Verifikasi</span> admin.
-                        @else
-                            Belum ada pengajuan klaim aktif untuk barang temuan ini.
-                        @endif
-                    </div>
-                @endif
-            @else
             <div class="pt-2">
                 @if ($item['item_status'] === 'Selesai')
                     <div class="space-y-2">
@@ -141,6 +128,37 @@
                             Barang sedang menunggu pengambilan oleh pemilik. Pengajuan klaim tidak tersedia.
                         </p>
                     </div>
+                @elseif (! $isLost && ($claimState ?? 'available') === 'approved')
+                    <button
+                        type="button"
+                        disabled
+                        class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-200 px-5 py-3 text-sm font-semibold text-slate-500 cursor-not-allowed"
+                    >
+                        <span>Barang Sudah Diklaim</span>
+                    </button>
+                @elseif (! $isLost && ($claimState ?? 'available') === 'pending')
+                    <button
+                        type="button"
+                        disabled
+                        class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-200 px-5 py-3 text-sm font-semibold text-slate-500 cursor-not-allowed"
+                    >
+                        <span>Sedang Dalam Proses Klaim</span>
+                    </button>
+                @elseif ($isReporter ?? false)
+                    <div class="space-y-2">
+                        <button
+                            type="button"
+                            disabled
+                            class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-200 px-5 py-3 text-sm font-semibold text-slate-500 cursor-not-allowed"
+                        >
+                            <span>{{ $ctaLabel }}</span>
+                        </button>
+                        <p class="text-xs text-slate-500 text-center">
+                            {{ $isLost
+                                ? 'Kamu merupakan pemilik laporan ini, sehingga tidak dapat mengajukan pengembalian barang sendiri.'
+                                : 'Kamu merupakan pemilik laporan ini, sehingga tidak dapat mengajukan klaim atas laporan sendiri.' }}
+                        </p>
+                    </div>
                 @elseif ($isLost)
                     <a
                         href="{{ route('student.returns.create', $item['id']) }}"
@@ -151,22 +169,6 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
                         </svg>
                     </a>
-                @elseif (($claimState ?? 'available') === 'approved')
-                    <button
-                        type="button"
-                        disabled
-                        class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-200 px-5 py-3 text-sm font-semibold text-slate-500 cursor-not-allowed"
-                    >
-                        <span>Barang Sudah Diklaim</span>
-                    </button>
-                @elseif (($claimState ?? 'available') === 'pending')
-                    <button
-                        type="button"
-                        disabled
-                        class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-200 px-5 py-3 text-sm font-semibold text-slate-500 cursor-not-allowed"
-                    >
-                        <span>Sedang Dalam Proses Klaim</span>
-                    </button>
                 @else
                     <a
                         href="{{ route('student.claims.create', $item['id']) }}"
@@ -179,7 +181,6 @@
                     </a>
                 @endif
             </div>
-            @endif
         </div>
     </div>
 @endsection
